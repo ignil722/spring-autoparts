@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Интернет-магазин автозапчастей')}"></head>
+<body>
+<header th:replace="~{layout :: navigation}"></header>
+
+<main class="container page">
+    <section class="catalog-hero">
+        <h1>Интернет-магазин<br>автозапчастей</h1>
+        <p>Подберите детали и автотовары по названию или артикулу.</p>
+    </section>
+    <section id="catalog" aria-labelledby="catalog-title">
+        <div class="section-heading">
+            <h2 id="catalog-title">Каталог</h2>
+            <span class="muted" th:text="|Товаров: ${#lists.size(products)}|"></span>
+        </div>
+        <form class="filter-panel" method="get" th:action="@{/}">
+            <label>Поиск
+                <input class="form-control" name="q" maxlength="120" type="search" th:value="${q}" placeholder="Название или артикул">
+            </label>
+            <label>Категория
+                <select class="form-select" name="category">
+                    <option value="">Все категории</option>
+                    <option th:each="option : ${categories}" th:value="${option.id}" th:text="${option.name}"
+                            th:selected="${option.id == selected}"></option>
+                </select>
+            </label>
+            <button type="submit" class="btn btn-primary">Найти</button>
+        </form>
+        <p th:if="${#lists.isEmpty(products)}" class="state">По заданным параметрам товары не найдены.</p>
+        <div class="product-grid">
+            <article class="card catalog-card" th:each="product : ${products}">
+                <a class="product-photo" th:href="@{/catalog/item/{id}(id=${product.id})}">
+                    <img th:unless="${product.image == 'placeholder.png'}" th:src="@{/images/{name}(name=${product.image})}" th:alt="${product.name}">
+                    <span th:if="${product.image == 'placeholder.png'}">Фото готовится</span>
+                </a>
+                <div class="card-body">
+                    <p class="category" th:text="${product.category}"></p>
+                    <h3><a th:href="@{/catalog/item/{id}(id=${product.id})}" th:text="${product.name}"></a></h3>
+                    <p class="sku" th:text="${product.sku}"></p>
+                    <div class="product-bottom">
+                        <span class="price" th:text="|${#numbers.formatDecimal(product.price, 1, 'WHITESPACE', 2, 'COMMA')} ₽|"></span>
+                        <span class="availability" th:text="${product.stock > 0 ? 'В наличии' : 'Нет в наличии'}"></span>
+                    </div>
+                    <a class="btn btn-outline-primary" th:href="@{/catalog/item/{id}(id=${product.id})}">Характеристики</a>
+                </div>
+            </article>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
+

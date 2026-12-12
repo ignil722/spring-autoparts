@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Сообщение')}"></head>
+<body>
+<header th:replace="~{layout :: navigation}"></header>
+
+<main class="container page">
+    <section class="form-card narrow">
+        <p class="category" th:text="|Код ${status}|"></p>
+        <h1 th:text="${message}"></h1>
+        <a class="btn btn-primary" th:href="@{/}">Открыть каталог</a>
+    </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
+

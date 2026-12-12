@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Управление товарами')}"></head>
+<body>
+<header th:replace="~{layout :: navigation}"></header>
+
+<main class="container page">
+    <div class="section-heading">
+        <h1>Управление товарами</h1>
+        <a class="btn btn-primary" th:href="@{/admin/products/new}">Добавить товар</a>
+    </div>
+    <div class="table-responsive form-card">
+        <table class="table align-middle data-table">
+            <thead><tr><th>Артикул</th><th>Название</th><th>Категория</th><th>Цена, ₽</th><th>Остаток</th><th>Статус</th></tr></thead>
+            <tbody>
+                <tr th:each="product : ${products}">
+                    <td th:text="${product.sku}"></td>
+                    <td><a th:href="@{/admin/products/{id}(id=${product.id})}" th:text="${product.name}"></a></td>
+                    <td th:text="${product.category}"></td><td th:text="${product.price}"></td><td th:text="${product.stock}"></td>
+                    <td><span class="pill" th:text="${product.active ? 'В каталоге' : 'В архиве'}"></span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
+

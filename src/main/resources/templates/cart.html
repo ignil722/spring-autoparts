@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Корзина')}"></head>
+<body>
+<header th:replace="~{layout :: navigation}"></header>
+
+<main class="container page">
+    <h1>Корзина</h1>
+    <div th:if="${#lists.isEmpty(cart.rows)}" class="state">
+        <p>Корзина пока пуста.</p>
+        <a class="btn btn-primary" th:href="@{/}">Открыть каталог</a>
+    </div>
+    <div th:unless="${#lists.isEmpty(cart.rows)}" class="summary-layout">
+        <section class="form-card stack" aria-label="Состав корзины">
+            <article class="cart-row" th:each="row : ${cart.rows}">
+                <div>
+                    <a th:if="${row.product.active}" th:href="@{/catalog/item/{id}(id=${row.product.id})}" th:text="${row.product.name}"></a>
+                    <span th:unless="${row.product.active}" th:text="|${row.product.name} (архив)|"></span>
+                    <p class="sku" th:text="${row.product.sku}"></p>
+                </div>
+                <form class="quantity-form" th:action="@{/cart/update/{id}(id=${row.product.id})}" method="post">
+                    <input class="form-control" name="quantity" type="number" min="0" max="99" required th:value="${row.quantity}" aria-label="Количество">
+                    <button class="btn btn-outline-primary" type="submit">Обновить</button>
+                </form>
+                <form th:action="@{/cart/update/{id}(id=${row.product.id})}" method="post">
+                    <button class="btn btn-link" type="submit" name="quantity" value="0">Удалить</button>
+                </form>
+                <strong th:text="|${row.subtotal} ₽|"></strong>
+            </article>
+        </section>
+        <aside class="form-card">
+            <h2>Итого</h2>
+            <p class="price" th:text="|${cart.total} ₽|"></p>
+            <form th:action="@{/orders}" method="post"><button type="submit" class="btn btn-primary">Оформить заказ</button></form>
+        </aside>
+    </div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
+

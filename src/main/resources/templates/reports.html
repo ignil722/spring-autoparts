@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Отчёты')}"></head>
+<body>
+<header th:replace="~{layout :: navigation}"></header>
+
+<main class="container page">
+    <h1>Отчёты</h1>
+    <form class="filter-panel report-filters" th:action="@{/admin/reports}" method="get">
+        <label>Продажи с<input type="date" name="from" class="form-control" th:value="${report.filters.from}" required></label>
+        <label>Продажи по<input type="date" name="to" class="form-control" th:value="${report.filters.to}" required></label>
+        <label>Остатки на<input type="date" name="asOf" class="form-control" th:value="${report.filters.asOf}" required></label>
+        <button type="submit" class="btn btn-primary">Применить</button>
+    </form>
+    <div class="button-row my-3">
+        <a class="btn btn-outline-primary" th:href="@{/admin/reports/xlsx(from=${report.filters.from},to=${report.filters.to},asOf=${report.filters.asOf})}">Скачать XLSX</a>
+        <a class="btn btn-outline-primary" th:href="@{/admin/reports/pdf(from=${report.filters.from},to=${report.filters.to},asOf=${report.filters.asOf})}">Скачать PDF</a>
+    </div>
+    <section th:each="table : ${report.tables}" class="form-card report-table">
+        <h2 th:text="${table.title}"></h2>
+        <p th:if="${#lists.isEmpty(table.rows)}">По выбранным параметрам данных нет.</p>
+        <div th:unless="${#lists.isEmpty(table.rows)}" class="table-responsive">
+            <table class="table data-table">
+                <thead><tr><th>Артикул</th><th>Товар</th><th>Кол-во</th><th th:if="${table.showAmount}">Сумма, ₽</th></tr></thead>
+                <tbody><tr th:each="row : ${table.rows}">
+                    <td th:text="${row.sku}"></td><td><span th:text="${row.name}"></span> <small th:if="${row.archived}" class="muted">(архив)</small></td>
+                    <td th:text="${row.quantity}"></td><td th:if="${table.showAmount}" th:text="${row.amount}"></td>
+                </tr></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
+

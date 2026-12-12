@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Карточка товара')}"></head>
+<body>
+<header th:replace="~{layout :: navigation}"></header>
+
+<main class="container page">
+    <a class="back-link" th:href="@{/#catalog}">← Каталог</a>
+    <article class="product-detail">
+        <div class="product-photo">
+            <img th:unless="${product.image == 'placeholder.png'}" th:src="@{/images/{name}(name=${product.image})}" th:alt="${product.name}">
+            <span th:if="${product.image == 'placeholder.png'}">Фото готовится</span>
+        </div>
+        <div class="detail-body">
+            <p class="category" th:text="${product.category}"></p>
+            <h1 th:text="${product.name}"></h1>
+            <p class="sku" th:text="|Артикул ${product.sku}|"></p>
+            <p th:text="${product.description}"></p>
+            <p class="price" th:text="|${#numbers.formatDecimal(product.price, 1, 'WHITESPACE', 2, 'COMMA')} ₽|"></p>
+            <p th:text="${product.stock > 0 ? 'В наличии · ' + product.stock + ' шт.' : 'Нет в наличии'}"></p>
+            <form th:if="${isCustomer and product.stock > 0}" th:action="@{/cart/add/{id}(id=${product.id})}" method="post">
+                <button class="btn btn-primary" type="submit">В корзину</button>
+            </form>
+            <a th:if="${!isCustomer and !isAdmin and product.stock > 0}" class="btn btn-primary" th:href="@{/login}">Войти для покупки</a>
+        </div>
+    </article>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
+

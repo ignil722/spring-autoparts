@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Регистрация')}"></head>
+<body>
+<header th:replace="~{layout :: navigation}"></header>
+
+<main class="container page">
+    <div class="form-card narrow">
+        <h1>Регистрация</h1>
+        <form th:action="@{/register}" th:object="${registration}" method="post" class="stack">
+            <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger" role="alert">
+                <div th:each="error : ${#fields.allErrors()}" th:text="${error}"></div>
+            </div>
+            <label>Имя<input th:field="*{fullName}" class="form-control" required maxlength="100" autocomplete="name"></label>
+            <label>Электронная почта<input type="email" th:field="*{email}" class="form-control" required maxlength="254" autocomplete="email"></label>
+            <label>Пароль<input type="password" name="password" class="form-control" required minlength="8" maxlength="72" autocomplete="new-password"></label>
+            <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
+

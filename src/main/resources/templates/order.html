@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Заказ')}"></head>
+<body>
+<header th:replace="~{layout :: navigation}"></header>
+
+<main class="container page">
+    <a class="back-link" th:href="@{/orders}">← Мои заказы</a>
+    <div class="section-heading">
+        <h1 th:text="|Заказ №${purchase.id}|"></h1>
+        <span class="pill" th:text="${purchase.status}"></span>
+    </div>
+    <p th:if="${feedback != null}" class="alert alert-info" role="status" th:text="${feedback}"></p>
+    <div class="summary-layout">
+        <section class="form-card">
+            <h2>Товары</h2>
+            <div class="order-list" th:each="row : ${purchase.rows}">
+                <div><strong th:text="${row.name}"></strong><p class="sku" th:text="${row.sku}"></p></div>
+                <span th:text="|${row.quantity} × ${row.price} ₽|"></span>
+                <strong th:text="|${row.subtotal} ₽|"></strong>
+            </div>
+        </section>
+        <aside class="form-card">
+            <h2>Оплата</h2>
+            <p class="price" th:text="|${purchase.total} ₽|"></p>
+            <p th:if="${purchase.settled}" th:text="|Оплачено ${purchase.paid}|"></p>
+            <form th:unless="${purchase.settled}" th:action="@{/orders/{id}/payment(id=${purchase.id})}" method="post" class="stack">
+                <p class="muted">Демонстрационная оплата</p>
+                <button type="submit" class="btn btn-primary" name="result" value="approve">Подтвердить оплату</button>
+                <button type="submit" class="btn btn-outline-primary" name="result" value="decline">Проверить отказ</button>
+            </form>
+            <ul th:unless="${#lists.isEmpty(purchase.attempts)}" class="attempts">
+                <li th:each="attempt : ${purchase.attempts}" th:text="${attempt}"></li>
+            </ul>
+        </aside>
+    </div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
+

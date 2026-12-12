@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Мои заказы')}"></head>
+<body>
+<header th:replace="~{layout :: navigation}"></header>
+
+<main class="container page">
+    <h1>Мои заказы</h1>
+    <p th:if="${#lists.isEmpty(orders)}" class="state">У вас пока нет заказов.</p>
+    <div class="form-card" th:unless="${#lists.isEmpty(orders)}">
+        <div th:each="order : ${orders}" class="order-list">
+            <a th:href="@{/orders/{id}(id=${order.id})}" th:text="|Заказ №${order.id}|"></a>
+            <span th:text="${order.created}"></span>
+            <span class="pill" th:text="${order.status}"></span>
+            <strong th:text="|${order.total} ₽|"></strong>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
+

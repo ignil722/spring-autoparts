@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${title} · AutoParts Hub|">AutoParts Hub</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/shop.css}">
+</head>
+<body>
+<header th:fragment="navigation" class="site-header">
+    <nav class="container nav-layout" aria-label="Основное меню">
+        <a class="brand" th:href="@{/}"><span class="brand-icon" aria-hidden="true">AP</span>AutoParts Hub</a>
+        <div class="nav-links">
+            <a th:href="@{/}">Каталог</a>
+            <a th:if="${isCustomer}" th:href="@{/cart}">Корзина</a>
+            <a th:if="${isCustomer}" th:href="@{/orders}">Заказы</a>
+            <a th:if="${isAdmin}" th:href="@{/admin/products}">Товары</a>
+            <a th:if="${isAdmin}" th:href="@{/admin/reports}">Отчёты</a>
+            <a th:unless="${isCustomer or isAdmin}" class="nav-button" th:href="@{/login}">Войти</a>
+            <form th:if="${isCustomer or isAdmin}" th:action="@{/logout}" method="post">
+                <button class="nav-button" type="submit">Выйти</button>
+            </form>
+        </div>
+    </nav>
+</header>
+<footer th:fragment="footer" class="site-footer">
+    <div class="container">AutoParts Hub <span class="footer-divider">·</span> Учебный магазин</div>
+</footer>
+</body>
+</html>
+
