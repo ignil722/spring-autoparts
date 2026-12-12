@@ -1,0 +1,38 @@
+server:
+  address: ${SHOP_ADDRESS:127.0.0.1}
+  port: ${SHOP_PORT:8130}
+spring:
+  datasource:
+    url: ${SHOP_DB:jdbc:h2:file:./data/autoparts}
+    username: ${SHOP_DB_USER:sa}
+    password: ${SHOP_DB_PASSWORD:}
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  mail:
+    host: ${SHOP_SMTP_HOST:127.0.0.1}
+    port: ${SHOP_SMTP_PORT:1025}
+    username: ${SHOP_SMTP_USER:}
+    password: ${SHOP_SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SHOP_SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${SHOP_SMTP_TLS:false}
+      mail.smtp.connectiontimeout: 3000
+      mail.smtp.timeout: 3000
+      mail.smtp.writetimeout: 3000
+shop:
+  demo: ${SHOP_DEMO:false}
+  mail-enabled: ${SHOP_MAIL_ENABLED:true}
+  mail-from: ${SHOP_MAIL_FROM:store@autoparts.test}
+  administrator:
+    email: ${SHOP_ADMIN_EMAIL:}
+    password: ${SHOP_ADMIN_PASSWORD:}
+  pdf-font: ${SHOP_PDF_FONT:}
+
