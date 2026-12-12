@@ -26,6 +26,8 @@ java -jar target/spring-autoparts-1.0.0.jar --shop.demo=true
 
 Javadoc открывается из `target/reports/apidocs/index.html`. В IntelliJ также доступны цели **Lifecycle → verify** и **Plugins → javadoc → javadoc**. Остановите запущенный JAR перед повторной сборкой в Windows, чтобы Maven мог заменить файл.
 
+В комплекте поставки есть готовый JAR. Для запуска без повторной сборки выполните `java -jar dist/spring-autoparts-1.0.0.jar --shop.demo=true` из каталога `spring-autoparts`. Перед запуском второй копии остановите первую, чтобы освободить порт и файл H2.
+
 ## Сценарий демонстрации
 
 1. Без входа найдите товар по названию или артикулу и откройте его карточку.
