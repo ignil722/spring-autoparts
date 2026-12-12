@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="720" viewBox="0 0 1240 720">
+<rect width="100%" height="100%" fill="white"/><g font-family="Arial, sans-serif" fill="#17242b">
+<text x="620.0" y="45" text-anchor="middle" font-size="28" font-weight="700">UML. Классы и зависимости</text>
+<polyline points="167,216 167,312" fill="none" stroke="#435461" stroke-width="1.7" stroke-dasharray="7 6"/>
+<polygon points="167.0,312.0 163.0,301.0 171.0,301.0" fill="#435461"/>
+<polyline points="167,398 167,555" fill="none" stroke="#435461" stroke-width="1.7" stroke-dasharray="7 6"/>
+<polygon points="167.0,555.0 163.0,544.0 171.0,544.0" fill="#435461"/>
+<polyline points="469,216 469,312" fill="none" stroke="#435461" stroke-width="1.7" stroke-dasharray="7 6"/>
+<polygon points="469.0,312.0 465.0,301.0 473.0,301.0" fill="#435461"/>
+<polyline points="469,398 469,555" fill="none" stroke="#435461" stroke-width="1.7" stroke-dasharray="7 6"/>
+<polygon points="469.0,555.0 465.0,544.0 473.0,544.0" fill="#435461"/>
+<polyline points="771,216 771,312" fill="none" stroke="#435461" stroke-width="1.7" stroke-dasharray="7 6"/>
+<polygon points="771.0,312.0 767.0,301.0 775.0,301.0" fill="#435461"/>
+<polyline points="771,398 771,555" fill="none" stroke="#435461" stroke-width="1.7" stroke-dasharray="7 6"/>
+<polygon points="771.0,555.0 767.0,544.0 775.0,544.0" fill="#435461"/>
+<polyline points="1073,216 1073,312" fill="none" stroke="#435461" stroke-width="1.7" stroke-dasharray="7 6"/>
+<polygon points="1073.0,312.0 1069.0,301.0 1077.0,301.0" fill="#435461"/>
+<polyline points="1073,398 1073,555" fill="none" stroke="#435461" stroke-width="1.7" stroke-dasharray="7 6"/>
+<polygon points="1073.0,555.0 1069.0,544.0 1077.0,544.0" fill="#435461"/>
+<polyline points="901,357 943,357" fill="none" stroke="#435461" stroke-width="1.7" stroke-dasharray="7 6"/>
+<polygon points="943.0,357.0 932.0,361.0 932.0,353.0" fill="#435461"/>
+<polyline points="855,216 855,258 976,258 976,312" fill="none" stroke="#435461" stroke-width="1.7" stroke-dasharray="7 6"/>
+<polygon points="976.0,312.0 972.0,301.0 980.0,301.0" fill="#435461"/>
+<rect x="37" y="130" width="260" height="92" rx="0" fill="white" stroke="#435461"/>
+<rect x="37" y="130" width="260" height="38" rx="0" fill="#edf3f6" stroke="#435461"/>
+<text x="167.0" y="155" text-anchor="middle" font-size="18" font-weight="700">StorefrontController</text>
+<text x="50" y="189" text-anchor="start" font-size="15" font-weight="400">catalog(), item(), register()</text>
+<text x="50" y="211" text-anchor="start" font-size="15" font-weight="400">Spring MVC / Thymeleaf</text>
+<rect x="339" y="130" width="260" height="92" rx="0" fill="white" stroke="#435461"/>
+<rect x="339" y="130" width="260" height="38" rx="0" fill="#edf3f6" stroke="#435461"/>
+<text x="469.0" y="155" text-anchor="middle" font-size="18" font-weight="700">AdminController</text>
+<text x="352" y="189" text-anchor="start" font-size="15" font-weight="400">save(), archive(), export()</text>
+<text x="352" y="211" text-anchor="start" font-size="15" font-weight="400">Каталог, склад и отчёты</text>
+<rect x="641" y="130" width="260" height="92" rx="0" fill="white" stroke="#435461"/>
+<rect x="641" y="130" width="260" height="38" rx="0" fill="#edf3f6" stroke="#435461"/>
+<text x="771.0" y="155" text-anchor="middle" font-size="18" font-weight="700">OrderController</text>
+<text x="654" y="189" text-anchor="start" font-size="15" font-weight="400">add(), checkout(), pay()</text>
+<text x="654" y="211" text-anchor="start" font-size="15" font-weight="400">Корзина и заказы</text>
+<rect x="943" y="130" width="260" height="92" rx="0" fill="white" stroke="#435461"/>
+<rect x="943" y="130" width="260" height="38" rx="0" fill="#edf3f6" stroke="#435461"/>
+<text x="1073.0" y="155" text-anchor="middle" font-size="18" font-weight="700">ShopApi</text>
+<text x="956" y="189" text-anchor="start" font-size="15" font-weight="400">catalog(), create(), pay()</text>
+<text x="956" y="211" text-anchor="start" font-size="15" font-weight="400">DTO и ответы HTTP</text>
+<rect x="37" y="312" width="260" height="92" rx="0" fill="white" stroke="#435461"/>
+<rect x="37" y="312" width="260" height="38" rx="0" fill="#edf3f6" stroke="#435461"/>
+<text x="167.0" y="337" text-anchor="middle" font-size="18" font-weight="700">AccountService</text>
+<text x="50" y="371" text-anchor="start" font-size="15" font-weight="400">register(), byEmail()</text>
+<text x="50" y="393" text-anchor="start" font-size="15" font-weight="400">Проверка и создание аккаунта</text>
+<rect x="339" y="312" width="260" height="92" rx="0" fill="white" stroke="#435461"/>
+<rect x="339" y="312" width="260" height="38" rx="0" fill="#edf3f6" stroke="#435461"/>
+<text x="469.0" y="337" text-anchor="middle" font-size="18" font-weight="700">CatalogService</text>
+<text x="352" y="371" text-anchor="start" font-size="15" font-weight="400">create(), edit(), adjust()</text>
+<text x="352" y="393" text-anchor="start" font-size="15" font-weight="400">ReportService / ReportExporter</text>
+<rect x="641" y="312" width="260" height="92" rx="0" fill="white" stroke="#435461"/>
+<rect x="641" y="312" width="260" height="38" rx="0" fill="#edf3f6" stroke="#435461"/>
+<text x="771.0" y="337" text-anchor="middle" font-size="18" font-weight="700">CartService</text>
+<text x="654" y="371" text-anchor="start" font-size="15" font-weight="400">view(), change(), lock()</text>
+<text x="654" y="393" text-anchor="start" font-size="15" font-weight="400">Spring Data JPA</text>
+<rect x="943" y="312" width="260" height="92" rx="0" fill="white" stroke="#435461"/>
+<rect x="943" y="312" width="260" height="38" rx="0" fill="#edf3f6" stroke="#435461"/>
+<text x="1073.0" y="337" text-anchor="middle" font-size="18" font-weight="700">OrderService</text>
+<text x="956" y="371" text-anchor="start" font-size="15" font-weight="400">checkout(), pay(), detail()</text>
+<text x="956" y="393" text-anchor="start" font-size="15" font-weight="400">Событие OrderPaid → OrderMailer</text>
+<rect x="37" y="555" width="260" height="92" rx="0" fill="white" stroke="#435461"/>
+<rect x="37" y="555" width="260" height="38" rx="0" fill="#edf3f6" stroke="#435461"/>
+<text x="167.0" y="580" text-anchor="middle" font-size="18" font-weight="700">AccountRepository</text>
+<text x="50" y="614" text-anchor="start" font-size="15" font-weight="400">Account / CartRepository</text>
+<text x="50" y="636" text-anchor="start" font-size="15" font-weight="400">BCrypt, роли CUSTOMER и ADMIN</text>
+<rect x="339" y="555" width="260" height="92" rx="0" fill="white" stroke="#435461"/>
+<rect x="339" y="555" width="260" height="38" rx="0" fill="#edf3f6" stroke="#435461"/>
+<text x="469.0" y="580" text-anchor="middle" font-size="18" font-weight="700">ProductRepository</text>
+<text x="352" y="614" text-anchor="start" font-size="15" font-weight="400">CategoryRepository</text>
+<text x="352" y="636" text-anchor="start" font-size="15" font-weight="400">StockMovementRepository</text>
+<rect x="641" y="555" width="260" height="92" rx="0" fill="white" stroke="#435461"/>
+<rect x="641" y="555" width="260" height="38" rx="0" fill="#edf3f6" stroke="#435461"/>
+<text x="771.0" y="580" text-anchor="middle" font-size="18" font-weight="700">CartLineRepository</text>
+<text x="654" y="614" text-anchor="start" font-size="15" font-weight="400">CartRepository</text>
+<text x="654" y="636" text-anchor="start" font-size="15" font-weight="400">Cart и CartLine</text>
+<rect x="943" y="555" width="260" height="92" rx="0" fill="white" stroke="#435461"/>
+<rect x="943" y="555" width="260" height="38" rx="0" fill="#edf3f6" stroke="#435461"/>
+<text x="1073.0" y="580" text-anchor="middle" font-size="18" font-weight="700">PurchaseRepository</text>
+<text x="956" y="614" text-anchor="start" font-size="15" font-weight="400">OrderLineRepository</text>
+<text x="956" y="636" text-anchor="start" font-size="15" font-weight="400">PaymentAttemptRepository</text>
+<text x="620" y="687" text-anchor="middle" font-size="16" font-weight="400">Пунктирная стрелка — зависимость. Внутри блока приведены основные операции и связанные типы.</text>
+</g></svg>
