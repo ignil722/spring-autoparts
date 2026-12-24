@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.ModelAndView;
 
+/** Преобразует ошибки сервиса и привязки полей в ответы JSON либо страницу с объяснением. */
 @ControllerAdvice
 class WebErrors {
     private static final Logger LOG = LoggerFactory.getLogger(WebErrors.class);

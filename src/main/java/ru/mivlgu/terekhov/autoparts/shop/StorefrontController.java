@@ -11,6 +11,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import static ru.mivlgu.terekhov.autoparts.shop.ShopDtos.*;
 
+/** Готовит витрину, карточку товара и формы учётной записи для шаблонов Thymeleaf. */
 @Controller
 class StorefrontController {
     private final CatalogService catalog;

@@ -9,6 +9,7 @@ import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 import static ru.mivlgu.terekhov.autoparts.shop.ShopDtos.*;
 
+/** Принимает запросы к каталогу и заказам. Идентификатор покупателя выводится из сеанса. */
 @RestController
 @RequestMapping("/api/v1")
 class ShopApi {

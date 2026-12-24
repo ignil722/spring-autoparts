@@ -2,6 +2,7 @@ package ru.mivlgu.terekhov.autoparts.shop;
 
 import org.springframework.http.HttpStatus;
 
+/** Передаёт статус HTTP и объяснение отказа общему обработчику ошибок. */
 final class ShopException extends RuntimeException {
     private final HttpStatus status;
 

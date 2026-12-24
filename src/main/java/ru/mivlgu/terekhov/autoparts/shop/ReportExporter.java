@@ -13,6 +13,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+/** Преобразует готовые таблицы отчёта в XLSX и PDF без повторного отбора продаж. */
 @Component
 class ReportExporter {
     private final String customFont;

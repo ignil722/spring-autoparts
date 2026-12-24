@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import static ru.mivlgu.terekhov.autoparts.shop.ShopDtos.*;
 
+/** Оформляет заказ по ценам каталога. На складе товар списывается только после подтверждения оплаты. */
 @Service
 @Transactional(readOnly = true)
 class OrderService {
@@ -56,6 +57,7 @@ class OrderService {
 
     @Transactional
     PurchaseView checkout(long userId, Checkout form) {
+        // Сначала проверяем адрес. Ошибка не должна очистить корзину.
         String destination = form.destination();
         Cart cart = cartService.lock(userId);
         List<CartLine> lines = cartLines.findByCartIdOrderById(cart.id());
@@ -75,6 +77,7 @@ class OrderService {
         order.sendTo(destination);
         for (CartLine line : lines) {
             Product p = available.get(line.productId());
+            // Копия названия, артикула и цены останется в чеке после правки каталога.
             orderLines.save(new OrderLine(order.id(), p.id(), p.sku(), p.name(), p.price(), line.quantity()));
         }
         cartLines.deleteAll(lines);
@@ -85,6 +88,7 @@ class OrderService {
     PaymentView pay(long userId, long id, PaymentRequest request) {
         Purchase order = orders.lockOwned(id, userId).orElseThrow(() -> ShopException.missing("Заказ не найден"));
         if ("CANCELLED".equals(order.stage())) throw ShopException.conflict("Заказ уже отменён");
+        // Повторный запрос возвращает прежний результат без второго списания.
         if (order.status() == PurchaseStatus.PAID) {
             return new PaymentView(PaymentOutcome.APPROVED.name(), view(order));
         }
@@ -94,6 +98,7 @@ class OrderService {
         PurchaseView result = view(order);
         if (outcome == PaymentOutcome.APPROVED) {
             Account owner = accounts.findById(userId).orElseThrow();
+            // Обработчик отправит письмо только после успешного завершения транзакции.
             events.publishEvent(new OrderPaid(owner.email(), result));
         }
         return new PaymentView(outcome.name(), result);
@@ -102,6 +107,7 @@ class OrderService {
     private PaymentOutcome approve(Purchase order, Instant time) {
         List<OrderLine> items = orderLines.findByOrderIdOrderById(order.id());
         Map<Long, Product> available = lockedProducts(items.stream().map(OrderLine::productId).toList());
+        // До изменения первой позиции проверяем весь заказ под блокировками.
         if (items.stream().anyMatch(line -> !available(available.get(line.productId()), line.quantity()))) {
             return PaymentOutcome.UNAVAILABLE;
         }

@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Агрегирует оплаченные позиции и восстанавливает остаток из журнала на конец выбранных суток. */
 @Service
 @Transactional(readOnly = true)
 class ReportService {
@@ -31,6 +32,7 @@ class ReportService {
     Report report(Filters f) {
         validate(f);
         Instant start = start(f.from());
+        // Правая граница не входит в интервал. Полночь относится к следующим суткам.
         Instant end = start(f.to().plusDays(1));
         Instant balanceEnd = start(f.asOf().plusDays(1));
         Map<Long, SalesCount> sold = new HashMap<>();
@@ -42,9 +44,11 @@ class ReportService {
         List<Product> catalog = products.findAllByOrderByName();
         List<Row> sales = catalog.stream().filter(p -> sold.containsKey(p.id()))
                 .map(p -> saleRow(p, sold)).sorted(byQuantity(true)).toList();
+        // Для прошлой даты важен момент создания карточки, а не её текущая видимость.
         List<Row> historical = catalog.stream().filter(p -> p.createdAt().isBefore(balanceEnd))
                 .map(p -> row(p, balances.getOrDefault(p.id(), 0L), null)).toList();
         List<Row> most = sales.stream().limit(10).toList();
+        // Начинаем с каталога, чтобы учесть и товары без оплаченных продаж.
         List<Row> least = catalog.stream().filter(Product::active).map(p -> saleRow(p, sold))
                 .sorted(byQuantity(false)).limit(10).toList();
         return new Report(f, List.of(

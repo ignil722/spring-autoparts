@@ -9,6 +9,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/** Обрабатывает корзину, выбор адреса и учебную оплату от имени вошедшего покупателя. */
 @Controller
 class OrderController {
     private final AccountService accounts;

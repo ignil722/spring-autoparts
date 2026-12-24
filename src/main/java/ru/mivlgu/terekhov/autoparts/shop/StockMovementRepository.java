@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+/** Возвращает историю карточки и сумму изменений до заданной границы времени. */
 interface StockMovementRepository extends JpaRepository<StockMovement, Long> {
     boolean existsByProductId(Long productId);
 

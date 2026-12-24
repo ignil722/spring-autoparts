@@ -2,6 +2,7 @@ package ru.mivlgu.terekhov.autoparts.shop;
 
 import jakarta.persistence.*;
 
+/** Хранит одну отметку покупателя на товаре. Повторение пары запрещено схемой H2. */
 @Entity
 class Favorite {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)

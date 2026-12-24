@@ -1,3 +1,4 @@
+// Справочник загружается при вводе адреса. После выбора улицы дом и квартиру вводит покупатель.
 (() => {
   const field = document.querySelector("[data-address-source]");
   const input = field.querySelector("textarea");

@@ -6,6 +6,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+/** Связывает действия покупателя с избранным и сообщениями, а ответ сотрудника передаёт на модерацию. */
 @Controller
 class CommunityController {
     private final AccountService users;

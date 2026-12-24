@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import static ru.mivlgu.terekhov.autoparts.shop.ShopDtos.*;
 
+/** Пересчитывает сумму по текущим ценам и проверяет количество до записи строки корзины. */
 @Service
 @Transactional(readOnly = true)
 class CartService {
@@ -42,6 +43,7 @@ class CartService {
         CartLine existing = lines.findByCartIdOrderById(cart.id()).stream()
                 .filter(row -> row.productId().equals(productId)).findFirst().orElse(null);
         int target = add && existing != null ? existing.quantity() + quantity : quantity;
+        // Нулевое количество означает удаление строки. В БД допустимы количества от 1 до 99.
         if (target == 0) {
             if (existing != null) {
                 lines.delete(existing);

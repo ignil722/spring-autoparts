@@ -11,6 +11,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+/** Получает событие после фиксации платежа и прикладывает к письму чек из сохранённых строк заказа. */
 @Component
 class OrderMailer {
     private static final Logger LOG = LoggerFactory.getLogger(OrderMailer.class);

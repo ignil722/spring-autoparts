@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+/** Ограничивает запросы покупателя его заказами. Сотрудник получает отдельное представление всех заказов. */
 interface PurchaseRepository extends JpaRepository<Purchase, Long> {
     List<Purchase> findByUserIdOrderByIdDesc(Long userId);
     Optional<Purchase> findByIdAndUserId(Long id, Long userId);

@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+/** Добавляет общие параметры шапки магазина в модель перед отображением HTML. */
 @ControllerAdvice(assignableTypes = {StorefrontController.class, CommunityController.class, OrderController.class, AdminController.class})
 class Navigation {
     private final AccountService users;

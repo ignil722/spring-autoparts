@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+/** Читает состав покупки и группирует оплаченные позиции по товару за заданный период. */
 interface OrderLineRepository extends JpaRepository<OrderLine, Long> {
     List<OrderLine> findByOrderIdOrderById(Long orderId);
 

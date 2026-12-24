@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Ведёт избранное, различает вопросы и отзывы, сохраняет ответ сотрудника и признак публикации. */
 @Service
 @Transactional(readOnly = true)
 class CommunityService {

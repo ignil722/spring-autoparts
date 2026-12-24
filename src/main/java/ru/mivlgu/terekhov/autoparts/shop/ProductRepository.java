@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+/** Читает каталог для витрины и фиксирует порядок захвата блокировок при покупке нескольких товаров. */
 interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> findAllByOrderByName();
     List<Product> findByActiveTrueOrderByName();

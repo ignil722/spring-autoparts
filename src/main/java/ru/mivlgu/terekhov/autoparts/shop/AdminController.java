@@ -10,6 +10,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import static ru.mivlgu.terekhov.autoparts.shop.ShopDtos.*;
 
+/** Принимает формы сотрудника и передаёт изменения каталога, этапа заказа и параметров отчёта сервисам. */
 @Controller
 @RequestMapping("/admin")
 class AdminController {

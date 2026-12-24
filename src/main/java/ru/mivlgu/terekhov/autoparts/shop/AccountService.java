@@ -9,6 +9,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Создаёт пользователя и его корзину в одной транзакции. При входе возвращает Spring Security хеш и роль. */
 @Service
 class AccountService implements UserDetailsService {
     private final AccountRepository accounts;

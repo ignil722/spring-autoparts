@@ -3,6 +3,7 @@ package ru.mivlgu.terekhov.autoparts.shop;
 import jakarta.persistence.*;
 import java.time.Instant;
 
+/** Вопрос не имеет оценки. Для отзыва хранится число звёзд, для ответа сотрудника предусмотрено поле reply. */
 @Entity
 class Feedback {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)

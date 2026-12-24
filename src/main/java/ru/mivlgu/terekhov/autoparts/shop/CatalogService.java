@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import static ru.mivlgu.terekhov.autoparts.shop.ShopDtos.*;
 
+/** Отбирает карточки для витрины и согласует ручные изменения остатка с журналом склада. */
 @Service
 @Transactional(readOnly = true)
 class CatalogService {
@@ -114,6 +115,7 @@ class CatalogService {
             throw ShopException.conflict("Недопустимый остаток на складе");
         }
         p.changeStock((int) balance);
+        // У первой записи нет предыдущего движения. Для следующих изменений нужна корректировка.
         MovementReason reason = stock.existsByProductId(id) ? MovementReason.CORRECTION : MovementReason.INITIAL;
         stock.save(new StockMovement(id, null, clock.instant(), delta, reason));
     }

@@ -5,6 +5,7 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+/** Выбирает сообщения, средние оценки и предыдущий отзыв автора о выбранном товаре. */
 interface FeedbackRepository extends JpaRepository<Feedback, Long> {
     Optional<Feedback> findByUserIdAndProductIdAndRatingIsNotNull(Long userId, Long productId);
 
