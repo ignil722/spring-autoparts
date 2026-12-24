@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Обращения')}"></head>
+<body>
+<header th:replace="~{layout :: navigation}"></header>
+<main class="container page">
+<p class="eyebrow">Управление магазином</p><h1>Отзывы и вопросы</h1>
+<div th:if="${comments.empty}" class="state">Новых сообщений пока нет.</div>
+<article th:each="c : ${comments}" class="form-card mb-3">
+    <h3><a th:href="@{/admin/products/{id}(id=${c.productId})}" th:text="${c.name}"></a></h3>
+    <p class="muted" th:text="|${c.author} · ${c.date()} · ${c.rating==null?'Вопрос':c.rating+' из 5 ★'}|"></p>
+    <p th:text="${c.body}"></p>
+    <form class="stack" th:action="@{/admin/feedback/{id}(id=${c.id})}" method="post">
+        <label>Ответ магазина<textarea class="form-control" name="reply" th:text="${c.reply}" maxlength="1000"></textarea></label>
+        <label class="inline"><input name="published" type="checkbox" value="true" th:checked="${c.published}">Показывать на странице товара</label>
+        <button class="btn btn-dark">Сохранить</button>
+    </form>
+</article>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+
+</body>
+</html>

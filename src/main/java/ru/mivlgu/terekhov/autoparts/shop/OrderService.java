@@ -51,6 +51,12 @@ class OrderService {
 
     @Transactional
     PurchaseView checkout(long userId) {
+        return checkout(userId, Checkout.pickup());
+    }
+
+    @Transactional
+    PurchaseView checkout(long userId, Checkout form) {
+        String destination = form.destination();
         Cart cart = cartService.lock(userId);
         List<CartLine> lines = cartLines.findByCartIdOrderById(cart.id());
         if (lines.isEmpty()) {
@@ -66,6 +72,7 @@ class OrderService {
             throw ShopException.conflict("Сумма превышает лимит заказа. Разделите товары на несколько заказов.");
         }
         Purchase order = orders.save(new Purchase(userId, clock.instant(), null, PurchaseStatus.PENDING, total));
+        order.sendTo(destination);
         for (CartLine line : lines) {
             Product p = available.get(line.productId());
             orderLines.save(new OrderLine(order.id(), p.id(), p.sku(), p.name(), p.price(), line.quantity()));
@@ -77,6 +84,7 @@ class OrderService {
     @Transactional
     PaymentView pay(long userId, long id, PaymentRequest request) {
         Purchase order = orders.lockOwned(id, userId).orElseThrow(() -> ShopException.missing("Заказ не найден"));
+        if ("CANCELLED".equals(order.stage())) throw ShopException.conflict("Заказ уже отменён");
         if (order.status() == PurchaseStatus.PAID) {
             return new PaymentView(PaymentOutcome.APPROVED.name(), view(order));
         }
@@ -106,6 +114,20 @@ class OrderService {
         return PaymentOutcome.APPROVED;
     }
 
+    @Transactional
+    void cancel(long userId, long id) {
+        orders.lockOwned(id, userId).orElseThrow(() -> ShopException.missing("Заказ не найден")).advance("CANCELLED");
+    }
+
+    @Transactional
+    void advance(long id, String stage) {
+        orders.lockOrder(id).orElseThrow(() -> ShopException.missing("Заказ не найден")).advance(stage);
+    }
+
+    List<PurchaseView> allOrders() {
+        return orders.findAllByOrderByIdDesc().stream().map(this::view).toList();
+    }
+
     private Map<Long, Product> lockedProducts(List<Long> ids) {
         return products.lockByIds(ids).stream().collect(Collectors.toMap(Product::id, Function.identity()));
     }
@@ -118,7 +140,10 @@ class OrderService {
         List<PurchaseRow> items = orderLines.findByOrderIdOrderById(order.id()).stream()
                 .map(line -> new PurchaseRow(line.sku(), line.name(), line.price(), line.quantity(),
                         subtotal(line.price(), line.quantity()))).toList();
-        List<String> attempts = payments.findByOrderIdOrderByIdDesc(order.id()).stream()
+        var operations = payments.findByOrderIdOrderByIdDesc(order.id());
+        Long operation = operations.stream().filter(p -> p.outcome()==PaymentOutcome.APPROVED)
+                .map(PaymentAttempt::id).findFirst().orElse(null);
+        List<String> attempts = operations.stream()
                 .map(p -> CatalogService.format(p.attemptedAt()) + " · " + switch (p.outcome()) {
                     case APPROVED -> "Оплата подтверждена";
                     case DECLINED -> "Демонстрационная оплата отклонена";
@@ -126,7 +151,7 @@ class OrderService {
                 }).toList();
         boolean paid = order.status() == PurchaseStatus.PAID;
         return new PurchaseView(order.id(), CatalogService.format(order.createdAt()), CatalogService.format(order.paidAt()),
-                paid ? "Оплачен" : "Ожидает оплаты", paid, order.total(), items, attempts);
+                order.label(), paid, order.total(), items, attempts, order.destination(), order.stage(), operation);
     }
 
     private BigDecimal subtotal(BigDecimal price, int quantity) {

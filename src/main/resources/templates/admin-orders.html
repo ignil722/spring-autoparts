@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Все заказы')}"></head>
+<body>
+<header th:replace="~{layout :: navigation}"></header>
+<main class="container page">
+<p class="eyebrow">Управление магазином</p><h1>Заказы покупателей</h1>
+<p class="state" th:if="${orders.empty}">Покупатели ещё не сделали заказов.</p>
+<article th:each="o : ${orders}" class="form-card mb-3">
+    <div class="section-heading"><h2 th:text="|${o.number()} · ${#numbers.formatDecimal(o.total,1,'WHITESPACE',2,'COMMA')} ₽|"></h2><span class="pill" th:text="${o.status}"></span></div>
+    <p th:text="|${o.created} · ${o.destination}|"></p>
+    <details><summary>Состав заказа</summary>
+        <div class="order-list" th:each="r : ${o.rows}"><span th:text="|${r.sku} · ${r.name}|"></span>
+            <span th:text="|${r.quantity} × ${#numbers.formatDecimal(r.price,1,'WHITESPACE',2,'COMMA')} ₽|"></span></div>
+    </details>
+    <form class="mt-3" th:if="${o.stage=='NEW' or o.stage=='READY'}" th:action="@{/admin/orders/{id}(id=${o.id})}" method="post">
+        <button class="btn btn-outline-danger" th:if="${o.payable()}" name="stage" value="CANCELLED" data-confirm="Отменить неоплаченный заказ?">Отменить заказ</button>
+        <button class="btn btn-dark" th:if="${o.settled and o.stage=='NEW'}" name="stage" value="READY" th:text="${o.destination=='Самовывоз'?'Подготовить к выдаче':'Передать курьеру'}"></button>
+        <button class="btn btn-dark" th:if="${o.stage=='READY'}" name="stage" value="COMPLETED">Подтвердить получение</button>
+    </form>
+</article>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+
+</body>
+</html>

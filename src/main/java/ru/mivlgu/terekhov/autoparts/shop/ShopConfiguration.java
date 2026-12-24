@@ -11,6 +11,7 @@ import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.i18n.FixedLocaleResolver;
 
 @Configuration
+@org.springframework.scheduling.annotation.EnableAsync
 class ShopConfiguration {
     static final ZoneId REPORT_ZONE = ZoneId.of("Europe/Moscow");
 

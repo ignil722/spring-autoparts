@@ -167,6 +167,112 @@ class ShopIntegrationTest {
         assertThat(report.tables().get(3).rows()).isNotEmpty().allMatch(row -> row.quantity() == 0 && !row.archived());
     }
 
+    @Test
+    void deliveryIsValidatedBeforeChangingCartAndCancellationPreventsPayment() {
+        accounts.register(new Registration("Анна", "shipping@autoparts.test", "TestPassword!17"));
+        long owner = accounts.byEmail("shipping@autoparts.test").id();
+        long item = fixture("SHIP-01", 4);
+        cart.change(owner,item,2,true);
+        for (var form : List.of(
+                new Checkout("delivery", "Муром", "1", "5", false),
+                new Checkout("delivery", "Муром, Орловская", "12", "", false),
+                new Checkout("delivery", "Муром, Орловская", "0", "7", false),
+                new Checkout("delivery", "Владимирская область, Муром", "12", "24", false))) {
+            assertThatThrownBy(() -> orders.checkout(owner,form)).isInstanceOf(ShopException.class);
+        }
+        assertThat(cart.view(owner).rows()).hasSize(1);
+        var order = orders.checkout(owner, new Checkout("delivery","Муром, Орловская", "12 к. 2", "", true));
+        assertThat(order.destination()).isEqualTo("Муром, Орловская, д. 12 к. 2");
+        orders.cancel(owner,order.id());
+        assertThatThrownBy(() -> orders.pay(owner,order.id(),new PaymentRequest("approve"))).isInstanceOf(ShopException.class);
+        assertThat(catalog.detail(item,false).stock()).isEqualTo(4);
+    }
+
+    @Test
+    void receiptRequiresOwnerAndCompletedPaymentAndUsesFrozenPrice() throws Exception {
+        accounts.register(new Registration("Ольга", "receipt@autoparts.test", "TestPassword!17"));
+        long owner=accounts.byEmail("receipt@autoparts.test").id();
+        long item=fixture("PDF-01",4);
+        cart.change(owner,item,2,true);
+        var order=orders.checkout(owner);
+        var session=login("receipt@autoparts.test","TestPassword!17");
+        String url="/orders/"+order.id()+"/receipt.pdf";
+        mvc.perform(get(url).session(session)).andExpect(status().isNotFound());
+        assertThatThrownBy(() -> orders.advance(order.id(),"READY")).isInstanceOf(ShopException.class);
+        orders.pay(owner,order.id(),new PaymentRequest("approve"));
+        catalog.edit(item,new ProductForm(category(),"PDF-01","Новое имя","Новое описание","placeholder.png",BigDecimal.ONE));
+        mvc.perform(get(url).session(login("buyer@autoparts.test","DemoBuyer!17"))).andExpect(status().isNotFound());
+        var pdf=mvc.perform(get(url).session(session)).andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_PDF)).andReturn().getResponse().getContentAsByteArray();
+        try (var doc=org.apache.pdfbox.Loader.loadPDF(pdf)) {
+            String text=new org.apache.pdfbox.text.PDFTextStripper().getText(doc);
+            assertThat(text).contains("PDF-01","20,00",order.number(),"Учебный документ").doesNotContain("Новое имя");
+        }
+        assertThatThrownBy(() -> orders.cancel(owner,order.id())).isInstanceOf(ShopException.class);
+        orders.advance(order.id(),"READY");
+        orders.advance(order.id(),"COMPLETED");
+        assertThat(orders.detail(owner,order.id()).status()).isEqualTo("Получен");
+    }
+
+    @Autowired CommunityService community;
+
+    @Test
+    void wishlistReviewsAndQuestionsAreBoundToTheirOwners() throws Exception {
+        long user=accounts.byEmail("buyer@autoparts.test").id();
+        long item=fixture("WISH-01",5);
+        assertThat(community.toggle(user,item)).isTrue();
+        assertThat(community.saved(user)).contains(item);
+        community.write(user,item,3,"Проверка");
+        community.write(user,item,5,"Новая оценка");
+        community.write(user,item,null,"Вопрос");
+        var comments=community.comments(item);
+        assertThat(comments).hasSize(2);
+        assertThat(community.scores().get(item)).isEqualTo("5,0");
+        community.answer(comments.get(0).id(),"Ответ",false);
+        assertThat(community.comments(item)).hasSize(1);
+        catalog.archive(item);
+        assertThat(community.saved(user)).doesNotContain(item);
+        catalog.restore(item);
+        assertThat(community.toggle(user,item)).isFalse();
+        mvc.perform(get("/wishlist").session(login("admin@autoparts.test","DemoAdmin!17"))).andExpect(status().isForbidden());
+        mvc.perform(get("/admin/feedback").session(login("buyer@autoparts.test","DemoBuyer!17"))).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void onlyDemoCardsAreAcceptedAndCodeIsNeverPrinted() {
+        var card=new DemoCard("4242 4242 4242 4242","TEST","12/99","123");
+        assertThat(card.verify().result()).isEqualTo("approve");
+        assertThat(card.toString()).doesNotContain("123","4242");
+        assertThat(new DemoCard("4000000000000002","TEST","12/99","123").verify().result()).isEqualTo("decline");
+        for (var invalid: List.of(new DemoCard("0000000000000000","TEST","12/99","123"),
+                new DemoCard("4242424242424242","TEST","12/01","123"),
+                new DemoCard("4242424242424242","TEST","12/99","12"))) {
+            assertThatThrownBy(invalid::verify).isInstanceOf(ShopException.class);
+        }
+    }
+
+    @Test
+    void pickupWithoutAddressFieldsAndInvalidAddressAreHandledInBrowser() throws Exception {
+        String email = "pickup@autoparts.test";
+        accounts.register(new Registration("Сергей", email, "TestPassword!17"));
+        long owner = accounts.byEmail(email).id();
+        cart.change(owner, fixture("PICKUP-01", 3), 1, true);
+        var session = login(email, "TestPassword!17");
+        String csrf = token(mvc.perform(get("/orders/checkout").session(session))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        mvc.perform(post("/orders").session(session).param("_csrf", csrf)
+                        .param("method", "delivery").param("address", "Муром"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Адрес доставки заполнен не полностью")));
+        assertThat(cart.view(owner).rows()).hasSize(1);
+        mvc.perform(post("/orders").session(session).param("_csrf", csrf).param("method", "pickup"))
+                .andExpect(status().is3xxRedirection());
+        assertThat(orders.history(owner)).hasSize(1);
+        assertThat(orders.history(owner).get(0).destination()).isEqualTo("Самовывоз");
+        mvc.perform(get("/orders/999999999").session(session)).andExpect(status().isNotFound())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Открыть каталог")));
+    }
+
     private String payAtStart(CountDownLatch start, long user, long order) throws InterruptedException {
         start.await();
         return orders.pay(user, order, new PaymentRequest("approve")).outcome();

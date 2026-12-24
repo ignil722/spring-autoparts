@@ -1,54 +1,99 @@
 <!doctype html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout :: head('Интернет-магазин автозапчастей')}"></head>
+<head th:replace="~{layout :: head('Каталог автозапчастей')}"></head>
 <body>
 <header th:replace="~{layout :: navigation}"></header>
-
 <main class="container page">
-    <section class="catalog-hero">
-        <h1>Интернет-магазин<br>автозапчастей</h1>
-        <p>Подберите детали и автотовары по названию или артикулу.</p>
-    </section>
-    <section id="catalog" aria-labelledby="catalog-title">
-        <div class="section-heading">
-            <h2 id="catalog-title">Каталог</h2>
-            <span class="muted" th:text="|Товаров: ${#lists.size(products)}|"></span>
+<section class="hero" th:unless="${wishlist}">
+    <div class="hero-art" aria-hidden="true">
+        <div class="guide"></div>
+        <img src="/images/bos-bd1808.png" alt="">
+        <span class="part-tag">BOSCH &nbsp; / &nbsp; BD1808</span>
+    </div>
+    <div class="hero-copy">
+        <div class="eyebrow"><i></i>Магазин автозапчастей</div>
+        <h1>Подберите деталь<br>для своего авто</h1>
+        <div class="hero-search">
+            <svg class="ico"><use href="/icons.svg#search"/></svg>
+            <input form="filters" name="q" type="search" aria-label="Поиск по каталогу" maxlength="120" th:value="${q}" placeholder="Название, бренд или артикул">
+            <button form="filters" class="btn btn-primary" type="submit">Найти</button>
         </div>
-        <form class="filter-panel" method="get" th:action="@{/}">
-            <label>Поиск
-                <input class="form-control" name="q" maxlength="120" type="search" th:value="${q}" placeholder="Название или артикул">
-            </label>
-            <label>Категория
-                <select class="form-select" name="category">
-                    <option value="">Все категории</option>
-                    <option th:each="option : ${categories}" th:value="${option.id}" th:text="${option.name}"
-                            th:selected="${option.id == selected}"></option>
-                </select>
-            </label>
-            <button type="submit" class="btn btn-primary">Найти</button>
-        </form>
-        <p th:if="${#lists.isEmpty(products)}" class="state">По заданным параметрам товары не найдены.</p>
-        <div class="product-grid">
-            <article class="card catalog-card" th:each="product : ${products}">
-                <a class="product-photo" th:href="@{/catalog/item/{id}(id=${product.id})}">
-                    <img th:unless="${product.image == 'placeholder.png'}" th:src="@{/images/{name}(name=${product.image})}" th:alt="${product.name}">
-                    <span th:if="${product.image == 'placeholder.png'}">Фото готовится</span>
-                </a>
-                <div class="card-body">
-                    <p class="category" th:text="${product.category}"></p>
-                    <h3><a th:href="@{/catalog/item/{id}(id=${product.id})}" th:text="${product.name}"></a></h3>
-                    <p class="sku" th:text="${product.sku}"></p>
-                    <div class="product-bottom">
-                        <span class="price" th:text="|${#numbers.formatDecimal(product.price, 1, 'WHITESPACE', 2, 'COMMA')} ₽|"></span>
-                        <span class="availability" th:text="${product.stock > 0 ? 'В наличии' : 'Нет в наличии'}"></span>
-                    </div>
-                    <a class="btn btn-outline-primary" th:href="@{/catalog/item/{id}(id=${product.id})}">Характеристики</a>
+    </div>
+</section>
+<section id="catalog">
+    <div class="section-heading">
+        <div class="title-row"><h2 th:text="${wishlist ? 'Избранное' : 'Каталог товаров'}"></h2>
+            <span class="tally" th:text="${count}"></span></div>
+        <div class="tools">
+            <button type="button" class="btn btn-outline-primary" data-filters aria-controls="moreFilters" aria-expanded="false">
+                <svg class="ico"><use href="/icons.svg#filter"/></svg>Фильтры</button>
+            <select class="form-select" name="sort" form="filters" aria-label="Порядок товаров" data-sort>
+                <option value="popular" th:selected="${sort=='popular'}">По популярности</option>
+                <option value="low" th:selected="${sort=='low'}">Сначала дешевле</option>
+                <option value="high" th:selected="${sort=='high'}">Сначала дороже</option>
+                <option value="new" th:selected="${sort=='new'}">Новые поступления</option>
+            </select>
+        </div>
+    </div>
+    <form method="get" id="filters" th:action="${wishlist} ? @{/wishlist#catalog} : @{/#catalog}">
+        <div id="moreFilters" class="filter-panel" th:hidden="${brand=='' and min==null and max==null and !wishlist}">
+            <label th:if="${wishlist}">Поиск<input class="form-control" name="q" th:value="${q}" maxlength="120"></label>
+            <label>Производитель<select class="form-select" name="brand"><option value="">Все бренды</option>
+                <option th:each="b : ${brands}" th:text="${b}" th:value="${b}" th:selected="${brand==b}"></option></select></label>
+            <label>Цена от, ₽<input class="form-control" type="number" min="0" step="0.01" name="min" th:value="${min}"></label>
+            <label>Цена до, ₽<input class="form-control" type="number" min="0" step="0.01" name="max" th:value="${max}"></label>
+            <button class="btn btn-dark" type="submit">Применить</button>
+        </div>
+        <div class="chips">
+            <label th:classappend="${selected==null?'selected':''}"><input type="radio" name="category" value="" th:checked="${selected==null}">Все товары</label>
+            <label th:each="c : ${categories}" th:classappend="${selected==c.id?'selected':''}">
+                <input type="radio" name="category" th:value="${c.id}" th:checked="${selected==c.id}"><span th:text="${c.name}"></span></label>
+            <a th:if="${selected!=null or q!='' or brand!='' or min!=null or max!=null}" href="#catalog"
+               th:href="${wishlist ? '/wishlist' : '/#catalog'}">Сбросить ×</a>
+        </div>
+        <noscript><button class="btn btn-dark">Показать товары</button></noscript>
+    </form>
+    <div class="state" th:if="${count==0}">
+        <h3 th:text="${wishlist ? 'В этой подборке нет товаров' : 'По вашему запросу ничего не найдено'}"></h3>
+        <p th:text="${wishlist ? 'Отметьте товар сердцем в каталоге или сбросьте фильтры.' : 'Попробуйте другой артикул или измените фильтры.'}"></p>
+        <a class="btn btn-dark" href="/#catalog">Весь каталог</a>
+    </div>
+    <div class="product-grid">
+        <article class="catalog-card" th:each="p : ${products}">
+            <a class="product-photo" th:href="@{/catalog/item/{id}(id=${p.id})}">
+                <img th:unless="${p.image=='placeholder.png'}" loading="lazy" th:src="@{/images/{name}(name=${p.image})}" th:alt="${p.name}">
+                <span th:if="${p.image=='placeholder.png'}">Фото готовится</span>
+            </a>
+            <div th:unless="${isAdmin}" class="save-slot">
+                <form th:if="${isCustomer}" data-action="heart" th:action="@{/wishlist/{id}(id=${p.id})}" method="post">
+                    <button class="icon-btn" aria-label="Избранное" th:attr="aria-pressed=${saved.contains(p.id)}"><svg class="ico"><use href="/icons.svg#heart"/></svg></button>
+                </form>
+                <a th:unless="${isCustomer}" class="icon-btn" href="/login" title="Войти, чтобы сохранить" aria-label="Войти для добавления в избранное"><svg class="ico"><use href="/icons.svg#heart"/></svg></a>
+            </div>
+            <div class="card-copy">
+                <div class="mini-line"><span class="sku" th:text="${p.sku}"></span><span class="availability" th:classappend="${p.stock==0?'out':''}" th:text="${p.stock>0?'В наличии':'Нет в наличии'}"></span></div>
+                <h3><a th:href="@{/catalog/item/{id}(id=${p.id})}" th:text="${p.name}"></a></h3>
+                <div class="small muted" th:if="${scores[p.id]!=null or sold[p.id]!=null}">
+                    <b th:if="${scores[p.id]!=null}" th:text="|★ ${scores[p.id]}  |"></b>
+                    <span th:if="${sold[p.id]!=null}" th:text="|Продано ${sold[p.id]} шт.|"></span>
                 </div>
-            </article>
-        </div>
-    </section>
+                <div class="product-bottom">
+                    <strong class="price" th:text="|${#numbers.formatDecimal(p.price,1,'WHITESPACE',p.price.stripTrailingZeros().scale()>0?2:0,'COMMA')} ₽|"></strong>
+                    <form th:if="${isCustomer}" data-action="cart" th:action="@{/cart/add/{id}(id=${p.id})}" method="post">
+                        <button class="btn btn-dark" th:disabled="${p.stock==0}">В корзину</button>
+                    </form>
+                    <a th:if="${isAdmin}" class="btn btn-dark" th:href="@{/admin/products/{id}(id=${p.id})}">Изменить</a>
+                    <a th:unless="${isAdmin or isCustomer}" class="btn btn-dark" th:href="@{/catalog/item/{id}(id=${p.id})}">Подробнее</a>
+                </div>
+            </div>
+        </article>
+    </div>
+    <nav class="pages" th:if="${pages>1}" aria-label="Страницы каталога">
+        <button th:each="n : ${#numbers.sequence(1,pages)}" name="page" form="filters" th:value="${n}" th:text="${n}" th:classappend="${n==page?'selected':''}"></button>
+    </nav>
+</section>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>
+
 </body>
 </html>
-

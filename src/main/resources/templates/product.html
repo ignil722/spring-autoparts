@@ -3,29 +3,52 @@
 <head th:replace="~{layout :: head('Карточка товара')}"></head>
 <body>
 <header th:replace="~{layout :: navigation}"></header>
-
 <main class="container page">
-    <a class="back-link" th:href="@{/#catalog}">← Каталог</a>
-    <article class="product-detail">
-        <div class="product-photo">
-            <img th:unless="${product.image == 'placeholder.png'}" th:src="@{/images/{name}(name=${product.image})}" th:alt="${product.name}">
-            <span th:if="${product.image == 'placeholder.png'}">Фото готовится</span>
+<a class="back-link" href="/#catalog">← Каталог</a>
+<article class="product-detail">
+    <div class="product-photo"><img th:unless="${product.image=='placeholder.png'}" th:src="@{/images/{name}(name=${product.image})}" th:alt="${product.name}">
+        <span th:if="${product.image=='placeholder.png'}">Фото готовится</span></div>
+    <div class="detail-body">
+        <p class="eyebrow" th:text="${product.category}"></p>
+        <h1 th:text="${product.name}"></h1>
+        <p class="sku" th:text="|${product.brand}   /   Артикул ${product.sku}|"></p>
+        <p th:text="${product.description}"></p>
+        <a href="#comments" th:text="${scores[product.id]!=null ? '★ '+scores[product.id]+' · Отзывы и вопросы' : 'Отзывы и вопросы'}"></a>
+        <p class="price mt-4" th:text="|${#numbers.formatDecimal(product.price,1,'WHITESPACE',2,'COMMA')} ₽|"></p>
+        <p class="availability" th:text="${product.stock>0?'В наличии · '+product.stock+' шт.':'Нет в наличии'}"></p>
+        <div class="button-row" th:if="${isCustomer}">
+            <form th:action="@{/cart/add/{id}(id=${product.id})}" method="post">
+                <button class="btn btn-primary" th:disabled="${product.stock==0}">В корзину</button></form>
+            <form th:action="@{/wishlist/{id}(id=${product.id})}" method="post" data-action="heart"><button class="icon-btn" aria-label="Избранное" th:attr="aria-pressed=${saved.contains(product.id)}">
+                <svg class="ico"><use href="/icons.svg#heart"/></svg></button></form>
         </div>
-        <div class="detail-body">
-            <p class="category" th:text="${product.category}"></p>
-            <h1 th:text="${product.name}"></h1>
-            <p class="sku" th:text="|Артикул ${product.sku}|"></p>
-            <p th:text="${product.description}"></p>
-            <p class="price" th:text="|${#numbers.formatDecimal(product.price, 1, 'WHITESPACE', 2, 'COMMA')} ₽|"></p>
-            <p th:text="${product.stock > 0 ? 'В наличии · ' + product.stock + ' шт.' : 'Нет в наличии'}"></p>
-            <form th:if="${isCustomer and product.stock > 0}" th:action="@{/cart/add/{id}(id=${product.id})}" method="post">
-                <button class="btn btn-primary" type="submit">В корзину</button>
-            </form>
-            <a th:if="${!isCustomer and !isAdmin and product.stock > 0}" class="btn btn-primary" th:href="@{/login}">Войти для покупки</a>
-        </div>
+        <a th:if="${!isCustomer and !isAdmin}" class="btn btn-primary" href="/login">Войти для покупки</a>
+        <a th:if="${isAdmin}" class="btn btn-primary" th:href="@{/admin/products/{id}(id=${product.id})}">Изменить карточку</a>
+    </div>
+</article>
+<section id="comments" class="form-card mt-4">
+    <h2>Отзывы и вопросы</h2>
+    <p th:if="${comments.empty}" class="muted">У этого товара пока нет отзывов и вопросов.</p>
+    <article class="comment" th:each="c : ${comments}">
+        <strong th:text="${c.author}"></strong> · <span class="muted" th:text="${c.date()}"></span>
+        <div class="category" th:text="${c.rating==null?'Вопрос':c.rating+' из 5 ★'}"></div>
+        <p th:text="${c.body}"></p><blockquote th:if="${!#strings.isEmpty(c.reply)}" th:text="|Ответ магазина — ${c.reply}|"></blockquote>
     </article>
+    <form class="stack" th:if="${isCustomer}" th:action="@{/feedback/{id}(id=${product.id})}" method="post">
+        <label>Что вы хотите отправить?<select name="rating" class="form-select"><option value="">Вопрос магазину</option>
+            <option th:each="r : ${#numbers.sequence(5,1,-1)}" th:value="${r}" th:text="|Отзыв · ${r} из 5|"></option></select></label>
+        <label>Текст<textarea name="body" class="form-control" rows="3" maxlength="1000" required></textarea></label>
+        <small>Новый отзыв заменит вашу предыдущую оценку этого товара.</small>
+        <button class="btn btn-dark">Отправить</button>
+    </form>
+</section>
+<section th:unless="${related.empty}" class="mt-4"><h2>Из той же категории</h2>
+    <div class="product-grid"><a class="catalog-card" th:each="part : ${related}" th:href="@{/catalog/item/{id}(id=${part.id})}">
+        <div class="product-photo"><img th:unless="${part.image=='placeholder.png'}" th:src="@{/images/{img}(img=${part.image})}" th:alt="${part.name}"></div>
+        <div class="card-copy"><h3 th:text="${part.name}"></h3><b th:text="|${#numbers.formatDecimal(part.price,1,'WHITESPACE',2,'COMMA')} ₽|"></b></div></a></div>
+</section>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>
+
 </body>
 </html>
-

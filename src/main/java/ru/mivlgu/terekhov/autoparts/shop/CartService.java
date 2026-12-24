@@ -20,6 +20,11 @@ class CartService {
         this.catalog = catalog;
     }
 
+    int count(long userId) {
+        return carts.findByUserId(userId).map(cart -> lines.findByCartIdOrderById(cart.id()).stream()
+                .mapToInt(CartLine::quantity).sum()).orElse(0);
+    }
+
     CartView view(long userId) {
         Cart cart = carts.findByUserId(userId).orElseThrow(() -> ShopException.missing("Корзина не найдена"));
         Map<Long, String> labels = catalog.categoryNames();

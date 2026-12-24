@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Оформление заказа')}"></head>
+<body>
+<header th:replace="~{layout :: navigation}"></header>
+<main class="container page">
+<a class="back-link" href="/cart">← Назад в корзину</a>
+<h1>Оформление заказа</h1>
+<div class="summary-layout">
+    <form class="form-card stack" th:action="@{/orders}" th:object="${checkout}" method="post" id="checkout">
+        <h2>Как получить заказ?</h2>
+        <div class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></div>
+        <label>Способ получения<select th:field="*{method}" class="form-select" data-order-fulfillment required>
+            <option value="delivery">Доставка по адресу</option><option value="pickup">Самовывоз в Муроме</option>
+        </select></label>
+        <p class="muted" id="pickup" hidden>Самовывоз из магазина в Муроме. Дождитесь статуса «Готов к выдаче» и назовите номер заказа.</p>
+        <fieldset id="delivery-fields" class="stack">
+            <div data-address-source="/data/ru-address-suggestions.json">
+                <label>Город и улица<textarea th:field="*{address}" class="form-control" rows="2" maxlength="240" placeholder="Муром, Орловская улица" autocomplete="off"></textarea></label>
+                <div data-address-options class="list-group" hidden></div>
+            </div>
+            <small class="muted">Введите город и улицу через запятую. Подсказки доступны для городов России и улиц Мурома.</small>
+            <div class="pair"><label>Дом<input class="form-control" th:field="*{house}" maxlength="24" placeholder="12 или 12 к. 2"></label>
+                <label>Квартира<input class="form-control" th:field="*{apartment}" maxlength="16" placeholder="24"></label></div>
+            <label class="inline"><input type="checkbox" th:field="*{privateHouse}">Частный дом / без квартиры</label>
+        </fieldset>
+        <button class="btn btn-primary">Создать заказ и перейти к оплате →</button>
+    </form>
+    <aside class="summary stack">
+        <h2>Состав заказа</h2>
+        <div class="mini-line" th:each="row : ${cart.rows}"><span th:text="|${row.product.name} × ${row.quantity}|"></span>
+            <strong th:text="|${#numbers.formatDecimal(row.subtotal,1,'WHITESPACE',2,'COMMA')} ₽|"></strong></div>
+        <hr><h2 th:text="|Итого ${#numbers.formatDecimal(cart.total,1,'WHITESPACE',2,'COMMA')} ₽|"></h2>
+    </aside>
+</div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+<script defer src="/address-suggestions.js"></script>
+</body>
+</html>

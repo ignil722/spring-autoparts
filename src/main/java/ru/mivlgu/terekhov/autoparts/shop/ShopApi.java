@@ -43,8 +43,8 @@ class ShopApi {
     }
 
     @PostMapping("/orders")
-    ResponseEntity<PurchaseView> create(Principal principal) {
-        var order = orders.checkout(user(principal));
+    ResponseEntity<PurchaseView> create(Principal principal, @RequestBody(required = false) Checkout checkout) {
+        var order = orders.checkout(user(principal), checkout == null ? Checkout.pickup() : checkout);
         return ResponseEntity.created(URI.create("/api/v1/orders/" + order.id())).body(order);
     }
 

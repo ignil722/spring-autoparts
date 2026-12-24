@@ -15,8 +15,10 @@ import static ru.mivlgu.terekhov.autoparts.shop.ShopDtos.*;
 class CatalogService {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
             .withZone(ShopConfiguration.REPORT_ZONE);
-    private static final Set<String> PHOTOS = Set.of("placeholder.png", "brm-p06072.png", "den-4704.png",
-            "den-ik20.png", "var-a7-70.png", "cas-15b2f3.png", "bos-sus310.png");
+    static final Set<String> PHOTOS = Set.of("placeholder.png", "brm-p06072.png", "den-4704.png",
+            "den-ik20.png", "var-a7-70.png", "cas-15b2f3.png", "bos-sus310.png",
+            "bos-bd1808.png", "man-c35154.png", "bos-p3274.png", "ngk-3199.png", "bil-24186742.png",
+            "bos-0221604.png", "brm-l04010.png");
     private final ProductRepository products;
     private final CategoryRepository categories;
     private final StockMovementRepository stock;
@@ -39,7 +41,8 @@ class CatalogService {
         Map<Long, String> labels = categoryNames();
         return source.stream()
                 .filter(p -> categoryId == null || p.categoryId().equals(categoryId))
-                .filter(p -> p.name().toLowerCase(Locale.ROOT).contains(filter) || p.sku().toLowerCase(Locale.ROOT).contains(filter))
+                .filter(p -> p.name().toLowerCase(Locale.ROOT).contains(filter) || p.sku().toLowerCase(Locale.ROOT).contains(filter)
+                        || p.brand().toLowerCase(Locale.ROOT).contains(filter))
                 .map(p -> view(p, labels)).toList();
     }
 
@@ -63,6 +66,7 @@ class CatalogService {
         verifyPhoto(form.image());
         Product p = new Product(form.categoryId(), sku(form), form.name().strip(), form.description().strip(),
                 form.image(), form.price(), 0, true, clock.instant());
+        p.setBrand(form.brand());
         return save(p).id();
     }
 
@@ -75,7 +79,23 @@ class CatalogService {
             throw ShopException.conflict("Товар в архиве");
         }
         p.update(form.categoryId(), sku(form), form.name().strip(), form.description().strip(), form.image(), form.price());
+        if (form.brand() != null) p.setBrand(form.brand());
         save(p);
+    }
+
+    @Transactional
+    void restore(long id) { lock(id).restore(); }
+
+    @Transactional
+    void addCategory(String name) {
+        String label = name.strip();
+        if (label.isEmpty() || label.length() > 80) {
+            throw new ShopException(HttpStatus.BAD_REQUEST, "Введите название категории до 80 символов");
+        }
+        if (categories.findAll().stream().anyMatch(c -> c.name().equalsIgnoreCase(label))) {
+            throw ShopException.conflict("Такая категория уже есть");
+        }
+        categories.save(new Category(label));
     }
 
     @Transactional
@@ -110,7 +130,7 @@ class CatalogService {
 
     ProductView view(Product p, Map<Long, String> labels) {
         return new ProductView(p.id(), p.categoryId(), labels.get(p.categoryId()), p.sku(), p.name(), p.description(),
-                p.image(), p.price(), p.stock(), p.active());
+                p.image(), p.price(), p.stock(), p.active(), p.brand());
     }
 
     Map<Long, String> categoryNames() {

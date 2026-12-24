@@ -17,15 +17,19 @@ class AdminController {
     private final ReportService reports;
     private final ReportExporter exporter;
 
-    AdminController(CatalogService catalog, ReportService reports, ReportExporter exporter) {
+    private final OrderService orders;
+
+    AdminController(CatalogService catalog, ReportService reports, ReportExporter exporter, OrderService orders) {
+        this.orders = orders;
         this.catalog = catalog;
         this.reports = reports;
         this.exporter = exporter;
     }
 
     @GetMapping({"", "/products"})
-    String inventory(Model model) {
-        model.addAttribute("products", catalog.browse(null, null, true));
+    String inventory(@RequestParam(defaultValue = "") String q, Model model) {
+        model.addAttribute("q", q);
+        model.addAttribute("products", catalog.browse(q, null, true));
         return "admin-products";
     }
 
@@ -39,7 +43,7 @@ class AdminController {
     String editForm(@PathVariable long id, Model model) {
         var item = catalog.detail(id, true);
         model.addAttribute("productForm", new ProductForm(item.categoryId(), item.sku(), item.name(),
-                item.description(), item.image(), item.price()));
+                item.description(), item.image(), item.price(), item.brand()));
         return editor(model, id);
     }
 
@@ -74,6 +78,30 @@ class AdminController {
     String archive(@PathVariable long id) {
         catalog.archive(id);
         return "redirect:/admin/products";
+    }
+
+    @PostMapping("/products/{id}/restore")
+    String restore(@PathVariable long id) {
+        catalog.restore(id);
+        return "redirect:/admin/products";
+    }
+
+    @PostMapping("/categories")
+    String category(@RequestParam String name) {
+        catalog.addCategory(name);
+        return "redirect:/admin/products/new";
+    }
+
+    @GetMapping("/orders")
+    String orders(Model model) {
+        model.addAttribute("orders", orders.allOrders());
+        return "admin-orders";
+    }
+
+    @PostMapping("/orders/{id}")
+    String advance(@PathVariable long id, @RequestParam String stage) {
+        orders.advance(id, stage);
+        return "redirect:/admin/orders";
     }
 
     @GetMapping("/reports")

@@ -23,8 +23,8 @@
             <table class="table data-table">
                 <thead><tr><th>Артикул</th><th>Товар</th><th>Кол-во</th><th th:if="${table.showAmount}">Сумма, ₽</th></tr></thead>
                 <tbody><tr th:each="row : ${table.rows}">
-                    <td th:text="${row.sku}"></td><td><span th:text="${row.name}"></span> <small th:if="${row.archived}" class="muted">(архив)</small></td>
-                    <td th:text="${row.quantity}"></td><td th:if="${table.showAmount}" th:text="${row.amount}"></td>
+                    <td data-label="Артикул" th:text="${row.sku}"></td><td data-label="Товар"><span th:text="${row.name}"></span> <small th:if="${row.archived}" class="muted">(архив)</small></td>
+                    <td data-label="Кол-во" th:text="${row.quantity}"></td><td data-label="Сумма, ₽" th:if="${table.showAmount}" th:text="${#numbers.formatDecimal(row.amount,1,'WHITESPACE',2,'COMMA')}"></td>
                 </tr></tbody>
             </table>
         </div>

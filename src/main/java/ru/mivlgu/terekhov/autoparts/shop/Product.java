@@ -13,6 +13,15 @@ public class Product {
     private Long id;
     private Long categoryId;
     private String sku;
+    private String brand = "";
+
+    String brand() { return brand; }
+
+    void setBrand(String value) {
+        brand = value == null ? "" : value.strip();
+    }
+
+    void restore() { active = true; }
     private String name;
     private String description;
     private String image;

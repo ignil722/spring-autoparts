@@ -21,7 +21,12 @@ public final class ShopDtos {
                               @NotBlank @Size(max = 120) String name,
                               @NotBlank @Size(max = 1600) String description,
                               @NotBlank @Pattern(regexp = "[a-z0-9_-]+[.](png|jpg|webp)") @Size(max = 80) String image,
-                              @NotNull @DecimalMin("0.01") @Digits(integer = 10, fraction = 2) BigDecimal price) {
+                              @NotNull @DecimalMin("0.01") @Digits(integer = 10, fraction = 2) BigDecimal price,
+                              @Size(max = 70) String brand) {
+        /** Карточка без указанного производителя. */
+        public ProductForm(Long categoryId, String sku, String name, String description, String image, BigDecimal price) {
+            this(categoryId, sku, name, description, image, price, "");
+        }
     }
 
     /** Количество единиц, которое требуется установить в корзине. */
@@ -38,7 +43,12 @@ public final class ShopDtos {
 
     /** Публичная карточка товара. */
     public record ProductView(long id, long categoryId, String category, String sku, String name,
-                              String description, String image, BigDecimal price, int stock, boolean active) {
+                              String description, String image, BigDecimal price, int stock, boolean active, String brand) {
+        /** Карточка без указанного производителя. */
+        public ProductView(long id, long categoryId, String category, String sku, String name, String description,
+                           String image, BigDecimal price, int stock, boolean active) {
+            this(id, categoryId, category, sku, name, description, image, price, stock, active, "");
+        }
     }
 
     /** Категория для каталога и формы администратора. */
@@ -59,7 +69,12 @@ public final class ShopDtos {
 
     /** Данные заказа для владельца. */
     public record PurchaseView(long id, String created, String paid, String status, boolean settled,
-                               BigDecimal total, List<PurchaseRow> rows, List<String> attempts) {
+                               BigDecimal total, List<PurchaseRow> rows, List<String> attempts,
+                               String destination, String stage, Long operation) {
+        /** Отображаемый номер заказа. */
+        public String number() { return "AP-%06d".formatted(id); }
+        /** Разрешена оплата и отмена только для нового неоплаченного заказа. */
+        public boolean payable() { return !settled && stage.equals("NEW"); }
     }
 
     /** Результат оплаты и состояние заказа после обработки. */

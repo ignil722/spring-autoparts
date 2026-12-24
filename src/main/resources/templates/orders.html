@@ -3,20 +3,19 @@
 <head th:replace="~{layout :: head('Мои заказы')}"></head>
 <body>
 <header th:replace="~{layout :: navigation}"></header>
-
 <main class="container page">
-    <h1>Мои заказы</h1>
-    <p th:if="${#lists.isEmpty(orders)}" class="state">У вас пока нет заказов.</p>
-    <div class="form-card" th:unless="${#lists.isEmpty(orders)}">
-        <div th:each="order : ${orders}" class="order-list">
-            <a th:href="@{/orders/{id}(id=${order.id})}" th:text="|Заказ №${order.id}|"></a>
-            <span th:text="${order.created}"></span>
-            <span class="pill" th:text="${order.status}"></span>
-            <strong th:text="|${order.total} ₽|"></strong>
-        </div>
-    </div>
+<p class="eyebrow">Личный кабинет</p><h1>Мои заказы</h1>
+<p class="state" th:if="${orders.empty}">У вас пока нет заказов. <a href="/#catalog">Перейти в каталог</a></p>
+<article class="form-card order-list mb-3" th:each="o : ${orders}">
+    <div><h3><a th:href="@{/orders/{id}(id=${o.id})}" th:text="${o.number()}"></a></h3>
+        <small class="muted" th:text="|${o.created} · ${o.destination}|"></small></div>
+    <span class="pill" th:text="${o.status}"></span>
+    <strong th:text="|${#numbers.formatDecimal(o.total,1,'WHITESPACE',2,'COMMA')} ₽|"></strong>
+    <a class="btn btn-outline-primary" th:if="${o.operation!=null}" th:href="@{/orders/{id}/receipt.pdf(id=${o.id})}">Чек PDF</a>
+    <a class="btn btn-dark" th:href="@{/orders/{id}(id=${o.id})}" th:text="${o.payable()?'Оплатить':'Подробнее'}"></a>
+</article>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>
+
 </body>
 </html>
-

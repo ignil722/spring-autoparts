@@ -3,39 +3,48 @@
 <head th:replace="~{layout :: head('Заказ')}"></head>
 <body>
 <header th:replace="~{layout :: navigation}"></header>
-
 <main class="container page">
-    <a class="back-link" th:href="@{/orders}">← Мои заказы</a>
-    <div class="section-heading">
-        <h1 th:text="|Заказ №${purchase.id}|"></h1>
-        <span class="pill" th:text="${purchase.status}"></span>
-    </div>
-    <p th:if="${feedback != null}" class="alert alert-info" role="status" th:text="${feedback}"></p>
-    <div class="summary-layout">
-        <section class="form-card">
-            <h2>Товары</h2>
-            <div class="order-list" th:each="row : ${purchase.rows}">
-                <div><strong th:text="${row.name}"></strong><p class="sku" th:text="${row.sku}"></p></div>
-                <span th:text="|${row.quantity} × ${row.price} ₽|"></span>
-                <strong th:text="|${row.subtotal} ₽|"></strong>
+<a class="back-link" href="/orders">← Мои заказы</a>
+<div th:with="o=${purchase}">
+    <div class="section-heading"><h1 th:text="|Заказ ${o.number()}|"></h1><span class="pill" th:text="${o.status}"></span></div>
+    <p class="muted" th:text="|Создан ${o.created} (МСК)|"></p>
+    <p th:if="${feedback!=null}" class="alert" th:classappend="${o.settled?'alert-success':'alert-warning'}" role="status" th:text="${feedback}"></p>
+    <div class="summary-layout payment-layout">
+        <div class="form-card">
+            <h2>Состав заказа</h2>
+            <div class="order-list" th:each="row : ${o.rows}">
+                <div><span class="sku" th:text="${row.sku}"></span><strong class="d-block" th:text="${row.name}"></strong></div>
+                <span th:text="|${row.quantity} × ${#numbers.formatDecimal(row.price,1,'WHITESPACE',2,'COMMA')} ₽|"></span><strong th:text="|${#numbers.formatDecimal(row.subtotal,1,'WHITESPACE',2,'COMMA')} ₽|"></strong>
             </div>
-        </section>
-        <aside class="form-card">
-            <h2>Оплата</h2>
-            <p class="price" th:text="|${purchase.total} ₽|"></p>
-            <p th:if="${purchase.settled}" th:text="|Оплачено ${purchase.paid}|"></p>
-            <form th:unless="${purchase.settled}" th:action="@{/orders/{id}/payment(id=${purchase.id})}" method="post" class="stack">
-                <p class="muted">Демонстрационная оплата</p>
-                <button type="submit" class="btn btn-primary" name="result" value="approve">Подтвердить оплату</button>
-                <button type="submit" class="btn btn-outline-primary" name="result" value="decline">Проверить отказ</button>
+            <hr><h3>Получение</h3><p th:text="${o.destination}"></p>
+            <details th:if="${!o.attempts.empty}"><summary>История оплаты</summary>
+                <p class="muted mt-2" th:each="a : ${o.attempts}" th:text="${a}"></p></details>
+            <form class="mt-4" th:if="${o.payable()}" th:action="@{/orders/{id}/cancel(id=${o.id})}" method="post">
+                <button class="btn btn-outline-danger" data-confirm="Отменить заказ?">Отменить заказ</button></form>
+        </div>
+        <aside class="stack">
+            <div class="summary stack">
+                <span class="eyebrow" th:text="${o.settled?'Оплачено':(o.payable()?'К оплате':'Заказ отменён')}"></span>
+                <h2 th:text="|${#numbers.formatDecimal(o.total,1,'WHITESPACE',2,'COMMA')} ₽|"></h2>
+                <span th:if="${o.settled}" th:text="|${o.paid} · Операция № ${o.operation}|"></span>
+                <a class="btn btn-primary w-100" th:if="${o.operation!=null}" id="receipt" th:attr="data-download=${downloadReceipt==true}" th:href="@{/orders/{id}/receipt.pdf(id=${o.id})}">Скачать чек PDF ↓</a>
+            </div>
+            <form id="payment" th:if="${o.payable()}" class="form-card stack" autocomplete="off" method="post" th:action="@{/orders/{id}/payment(id=${o.id})}">
+                <h2>Тестовая оплата</h2>
+                <small class="muted">Деньги не списываются. Выберите учебную карту. Не вводите данные настоящей карты.</small>
+                <div class="pair"><button type="button" class="btn btn-outline-primary" data-card="4242">Успех · 4242</button>
+                    <button type="button" class="btn btn-outline-danger" data-card="0002">Отказ · 0002</button></div>
+                <label>Имя на карте<input name="holder" class="form-control" required value="TEST CUSTOMER" maxlength="100"></label>
+                <label>Номер тестовой карты<input name="number" class="form-control" value="4242 4242 4242 4242" required maxlength="19" pattern="[0-9 ]{16,19}" inputmode="numeric"></label>
+                <div class="pair"><label>Срок<input name="expiry" class="form-control" value="12/35" pattern="(0[1-9]|1[0-2])/[0-9]{2}" required></label>
+                    <label>CVV<input type="password" class="form-control" name="cvv" value="123" autocomplete="off" pattern="[0-9]{3}" maxlength="3" required></label></div>
+                <button class="btn btn-primary w-100">Оплатить тестово →</button>
             </form>
-            <ul th:unless="${#lists.isEmpty(purchase.attempts)}" class="attempts">
-                <li th:each="attempt : ${purchase.attempts}" th:text="${attempt}"></li>
-            </ul>
         </aside>
     </div>
+</div>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>
+
 </body>
 </html>
-

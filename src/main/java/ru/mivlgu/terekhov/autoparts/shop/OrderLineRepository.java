@@ -9,6 +9,9 @@ import org.springframework.data.repository.query.Param;
 interface OrderLineRepository extends JpaRepository<OrderLine, Long> {
     List<OrderLine> findByOrderIdOrderById(Long orderId);
 
+    @Query("select l.productId, sum(l.quantity) from OrderLine l, Purchase p where p.id=l.orderId and p.paidAt is not null group by l.productId")
+    List<Object[]> popularity();
+
     @Query("""
             select l.productId, sum(l.quantity), sum(l.price * l.quantity)
             from OrderLine l, Purchase p

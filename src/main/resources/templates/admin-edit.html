@@ -20,7 +20,8 @@
                     <option value="">Выберите категорию</option>
                     <option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}"></option>
                 </select></label>
-                <label>Артикул<input class="form-control" th:field="*{sku}" required maxlength="40"></label>
+                <label>Производитель<input class="form-control" th:field="*{brand}" maxlength="70"></label>
+                <label>Артикул<input class="form-control" th:field="*{sku}" required minlength="2" pattern="[a-zA-Z0-9._\-]{2,40}" maxlength="40"></label>
                 <label>Название<input class="form-control" th:field="*{name}" required maxlength="120"></label>
                 <label>Описание<textarea class="form-control" th:field="*{description}" rows="4" required maxlength="1600"></textarea></label>
                 <label>Цена, ₽<input class="form-control" name="price" type="number" step="0.01" min="0.01" max="9999999999.99" th:value="*{price}" required></label>
@@ -31,7 +32,14 @@
                     <option value="den-ik20.png">Свеча Denso IK20</option>
                     <option value="var-a7-70.png">Аккумулятор VARTA</option>
                     <option value="cas-15b2f3.png">Моторное масло Castrol</option>
-                    <option value="bos-sus310.png">Щётка стеклоочистителя Bosch</option>
+                    <option value="bos-sus310.png">Подвеска Bosch</option>
+                    <option value="bos-bd1808.png">Тормозной диск Bosch</option>
+                    <option value="man-c35154.png">Воздушный фильтр</option>
+                    <option value="bos-p3274.png">Масляный фильтр</option>
+                    <option value="ngk-3199.png">Свечи NGK</option>
+                    <option value="bil-24186742.png">Амортизатор Bilstein</option>
+                    <option value="bos-0221604.png">Катушка Bosch</option>
+                    <option value="brm-l04010.png">Тормозная жидкость Brembo</option>
                 </select></label>
                 <button class="btn btn-primary" type="submit" th:if="${productId == null or product.active}">Сохранить</button>
             </form>
@@ -44,7 +52,18 @@
                 <button class="btn btn-outline-primary" type="submit">Записать движение</button>
             </form>
             <form th:if="${product.active}" th:action="@{/admin/products/{id}/archive(id=${product.id})}" method="post">
-                <button class="btn btn-outline-danger" type="submit">Архивировать товар</button>
+                <button class="btn btn-outline-danger" type="submit" data-confirm="Убрать товар из каталога?">Архивировать товар</button>
+            </form>
+            <form th:unless="${product.active}" th:action="@{/admin/products/{id}/restore(id=${product.id})}" method="post">
+                <button class="btn btn-dark">Вернуть в каталог</button>
+            </form>
+        </aside>
+        <aside th:if="${productId==null}" class="form-card stack">
+            <h2>Новая категория</h2>
+            <p>Если нужной категории нет, создайте её до заполнения карточки.</p>
+            <form th:action="@{/admin/categories}" method="post" class="stack">
+                <label>Название категории<input class="form-control" required name="name" maxlength="80"></label>
+                <button class="btn btn-outline-primary">Добавить категорию</button>
             </form>
         </aside>
     </div>
@@ -55,9 +74,9 @@
             <table class="table data-table">
                 <thead><tr><th>Дата и время</th><th>Изменение</th><th>Операция</th><th>Заказ</th></tr></thead>
                 <tbody><tr th:each="entry : ${movements}">
-                    <td th:text="${entry.time}"></td><td th:text="${entry.delta}"></td>
-                    <td th:text="${entry.reason == 'INITIAL' ? 'Начальный приход' : (entry.reason == 'SALE' ? 'Продажа' : 'Корректировка')}"></td>
-                    <td th:text="${entry.orderId}"></td>
+                    <td data-label="Дата и время" th:text="${entry.time}"></td><td data-label="Изменение" th:text="${entry.delta}"></td>
+                    <td data-label="Операция" th:text="${entry.reason == 'INITIAL' ? 'Начальный приход' : (entry.reason == 'SALE' ? 'Продажа' : 'Корректировка')}"></td>
+                    <td data-label="Заказ" th:text="${entry.orderId ?: '—'}"></td>
                 </tr></tbody>
             </table>
         </div>

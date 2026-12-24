@@ -4,7 +4,7 @@ import java.io.*;
 import java.nio.file.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Stream;
+
 import org.apache.pdfbox.pdmodel.*;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
@@ -26,7 +26,12 @@ class ReportExporter {
             CellStyle heading = book.createCellStyle();
             Font font = book.createFont();
             font.setBold(true);
+            font.setColor(IndexedColors.WHITE.getIndex());
             heading.setFont(font);
+            heading.setFillForegroundColor(IndexedColors.DARK_TEAL.getIndex());
+            heading.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+            CellStyle description = book.createCellStyle();
+            description.setWrapText(true);
             CellStyle moneyStyle = book.createCellStyle();
             moneyStyle.setDataFormat(book.createDataFormat().getFormat("#,##0.00"));
             for (var table : report.tables()) {
@@ -43,7 +48,11 @@ class ReportExporter {
                 for (var row : table.rows()) {
                     var line = sheet.createRow(index++);
                     line.createCell(0).setCellValue(row.sku());
-                    line.createCell(1).setCellValue(row.name() + (row.archived() ? " (архив)" : ""));
+                    String label = row.name() + (row.archived() ? " (архив)" : "");
+                    var item = line.createCell(1);
+                    item.setCellValue(label);
+                    item.setCellStyle(description);
+                    line.setHeightInPoints(18 * (1 + label.length() / 52));
                     line.createCell(2).setCellValue(row.quantity());
                     if (table.showAmount()) {
                         var money = line.createCell(3);
@@ -51,11 +60,12 @@ class ReportExporter {
                         money.setCellStyle(moneyStyle);
                     }
                 }
-                sheet.setColumnWidth(0, 20 * 256);
+                sheet.setColumnWidth(0, 26 * 256);
                 sheet.setColumnWidth(1, 65 * 256);
                 sheet.setColumnWidth(2, 14 * 256);
                 sheet.setColumnWidth(3, 19 * 256);
                 sheet.createFreezePane(0, 3);
+                sheet.setAutoFilter(new org.apache.poi.ss.util.CellRangeAddress(2, index-1, 0, columnNames.size()-1));
             }
             book.write(bytes);
             return bytes.toByteArray();
@@ -64,7 +74,14 @@ class ReportExporter {
 
     byte[] pdf(ReportService.Report report) throws IOException {
         try (var document = new PDDocument(); var bytes = new ByteArrayOutputStream()) {
-            PDType0Font font = PDType0Font.load(document, locateFont().toFile());
+            PDType0Font font;
+            if (customFont.isBlank()) {
+                try (var stream = new org.springframework.core.io.ClassPathResource("static/fonts/PTSans-Regular.ttf").getInputStream()) {
+                    font = PDType0Font.load(document,stream);
+                }
+            } else {
+                font = PDType0Font.load(document, Path.of(customFont).toFile());
+            }
             for (var table : report.tables()) {
                 writeTable(document, font, report, table);
             }
@@ -115,10 +132,15 @@ class ReportExporter {
 
     private void writeColumns(PDPageContentStream content, PDType0Font font, List<String> names, float y)
             throws IOException {
+        content.setNonStrokingColor(new java.awt.Color(0x132937));
+        content.addRect(30, y-6, 535, 19);
+        content.fill();
+        content.setNonStrokingColor(java.awt.Color.WHITE);
         int[] positions = {36, 172, 418, 475};
         for (int i = 0; i < names.size(); i++) {
             line(content, font, positions[i], y, names.get(i), 9);
         }
+        content.setNonStrokingColor(java.awt.Color.BLACK);
     }
 
     private List<String> columns(ReportService.Table table) {
@@ -164,21 +186,6 @@ class ReportExporter {
         stream.newLineAtOffset(x, y);
         stream.showText(printable(font, value));
         stream.endText();
-    }
-
-    private Path locateFont() throws IOException {
-        if (!customFont.isBlank()) {
-            Path font = Path.of(customFont);
-            if (!Files.isRegularFile(font)) {
-                throw new IOException("Файл шрифта SHOP_PDF_FONT не найден");
-            }
-            return font;
-        }
-        Path windows = Path.of(System.getenv().getOrDefault("WINDIR", "C:/Windows"), "Fonts", "arial.ttf");
-        return Stream.of(windows, Path.of("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
-                        Path.of("/System/Library/Fonts/Supplemental/Arial.ttf"))
-                .filter(Files::isRegularFile).findFirst()
-                .orElseThrow(() -> new IOException("Укажите TTF-шрифт с кириллицей в SHOP_PDF_FONT"));
     }
 
     private String summary(ReportService.Report report) {

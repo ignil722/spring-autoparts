@@ -9,15 +9,19 @@
         <h1>Управление товарами</h1>
         <a class="btn btn-primary" th:href="@{/admin/products/new}">Добавить товар</a>
     </div>
+    <form class="button-row my-3" action="/admin/products" method="get">
+        <input type="search" class="form-control flex-grow-1 w-auto" name="q" aria-label="Поиск по товарам" placeholder="Название, бренд или артикул" th:value="${q}" maxlength="120">
+        <button class="btn btn-dark">Найти</button><a href="/admin/products">Все товары</a>
+    </form>
     <div class="table-responsive form-card">
         <table class="table align-middle data-table">
-            <thead><tr><th>Артикул</th><th>Название</th><th>Категория</th><th>Цена, ₽</th><th>Остаток</th><th>Статус</th></tr></thead>
+            <thead><tr><th>Артикул</th><th>Название</th><th>Бренд</th><th>Категория</th><th>Цена, ₽</th><th>Остаток</th><th>Статус</th></tr></thead>
             <tbody>
                 <tr th:each="product : ${products}">
-                    <td th:text="${product.sku}"></td>
-                    <td><a th:href="@{/admin/products/{id}(id=${product.id})}" th:text="${product.name}"></a></td>
-                    <td th:text="${product.category}"></td><td th:text="${product.price}"></td><td th:text="${product.stock}"></td>
-                    <td><span class="pill" th:text="${product.active ? 'В каталоге' : 'В архиве'}"></span></td>
+                    <td data-label="Артикул" th:text="${product.sku}"></td>
+                    <td data-label="Название"><a th:href="@{/admin/products/{id}(id=${product.id})}" th:text="${product.name}"></a></td>
+                    <td data-label="Бренд" th:text="${product.brand}"></td><td data-label="Категория" th:text="${product.category}"></td><td data-label="Цена, ₽" th:text="${#numbers.formatDecimal(product.price,1,'WHITESPACE',2,'COMMA')}"></td><td data-label="Остаток" th:text="${product.stock}"></td>
+                    <td data-label="Статус"><span class="pill" th:text="${product.active ? 'В каталоге' : 'В архиве'}"></span></td>
                 </tr>
             </tbody>
         </table>

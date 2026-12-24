@@ -28,9 +28,9 @@ class SecurityConfiguration {
     @Bean
     SecurityFilterChain pageSecurity(HttpSecurity http) throws Exception {
         return http.authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/catalog/**", "/css/**", "/images/**", "/login", "/register", "/error").permitAll()
+                        .requestMatchers("/", "/catalog/**", "/css/**", "/store.js", "/address-suggestions.js", "/data/**", "/icons.svg", "/images/**", "/login", "/register", "/error").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/cart/**", "/orders/**").hasRole("CUSTOMER")
+                        .requestMatchers("/cart/**", "/orders/**", "/wishlist/**", "/feedback/**").hasRole("CUSTOMER")
                         .anyRequest().denyAll())
                 .formLogin(form -> form.loginPage("/login").permitAll())
                 .logout(logout -> logout.logoutSuccessUrl("/").permitAll())

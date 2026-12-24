@@ -12,6 +12,12 @@ interface PurchaseRepository extends JpaRepository<Purchase, Long> {
     List<Purchase> findByUserIdOrderByIdDesc(Long userId);
     Optional<Purchase> findByIdAndUserId(Long id, Long userId);
 
+    List<Purchase> findAllByOrderByIdDesc();
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Purchase p where p.id = :id")
+    Optional<Purchase> lockOrder(@Param("id") Long id);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Purchase p where p.id = :id and p.userId = :userId")
     Optional<Purchase> lockOwned(@Param("id") Long id, @Param("userId") Long userId);

@@ -20,13 +20,14 @@ class DemoData implements CommandLineRunner {
     private final OrderLineRepository lines;
     private final PaymentAttemptRepository payments;
     private final Clock clock;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
     private final boolean demo;
     private final String administrator;
     private final String password;
 
     DemoData(AccountRepository accounts, AccountService users, ProductRepository products, CategoryRepository categories,
              StockMovementRepository stock, PurchaseRepository orders, OrderLineRepository lines,
-             PaymentAttemptRepository payments, Clock clock, @Value("${shop.demo}") boolean demo,
+             PaymentAttemptRepository payments, org.springframework.jdbc.core.JdbcTemplate jdbc, Clock clock, @Value("${shop.demo}") boolean demo,
              @Value("${shop.administrator.email}") String administrator,
              @Value("${shop.administrator.password}") String password) {
         this.accounts = accounts;
@@ -38,6 +39,7 @@ class DemoData implements CommandLineRunner {
         this.lines = lines;
         this.payments = payments;
         this.clock = clock;
+        this.jdbc = jdbc;
         this.demo = demo;
         this.administrator = administrator;
         this.password = password;
@@ -56,6 +58,7 @@ class DemoData implements CommandLineRunner {
             if (products.count() == 0) {
                 fixtures(buyer);
             }
+            expandCatalog();
         }
         if (categories.count() == 0) {
             categories.saveAll(List.of(new Category("Автозапчасти"), new Category("Автотовары")));
@@ -80,12 +83,41 @@ class DemoData implements CommandLineRunner {
                 "Аккумулятор AGM. Перед установкой проверьте размер корпуса и полярность.", "var-a7-70.png", "21990.00", 6);
         item(accessories, "CAS-15B2F3", "Моторное масло Castrol EDGE",
                 "Синтетическое масло для обслуживания двигателя.", "cas-15b2f3.png", "3590.00", 26);
-        item(accessories, "BOS-SUS310", "Щётка стеклоочистителя Bosch",
-                "Сменная щётка для очистки ветрового стекла. Подбирайте по размеру.", "bos-sus310.png", "850.00", 21);
         item(ignition, "DEN-IK20", "Свеча зажигания Denso Iridium Power IK20",
                 "Свеча зажигания для подходящих бензиновых двигателей.", "den-ik20.png", "1150.00", 9);
         previousSale(buyer, pads, 2, 12);
         previousSale(buyer, plugs, 3, 5);
+    }
+
+    // Однократное расширение учебного каталога. Повторный запуск сохраняет правки оператора.
+    private void expandCatalog() {
+        if (jdbc.queryForObject("select count(*) from demo_version where code='catalog-32'", Integer.class) != 0) return;
+        var file = new org.springframework.core.io.ClassPathResource("demo-catalog.tsv");
+        try (var reader = new java.io.BufferedReader(new java.io.InputStreamReader(
+                file.getInputStream(), java.nio.charset.StandardCharsets.UTF_8))) {
+            for (String line : reader.lines().toList()) {
+                String[] row = line.split("\\t");
+                Product p = products.findBySku(row[0]).orElse(null);
+                if (p == null) {
+                    var c = category(row[2]);
+                    p = products.save(new Product(c.id(), row[0], row[1], row[7], row[6],
+                            new BigDecimal(row[4]), Integer.parseInt(row[5]), true, clock.instant()));
+                    stock.save(new StockMovement(p.id(), null, p.createdAt(), p.stock(), MovementReason.INITIAL));
+                }
+                // В исходном демонаборе артикул и фотография рычагов по ошибке подписаны как щётка.
+                // Исправляем только неизменённое описание образца, сохраняя цену, остаток и историю.
+                if (p.sku().equals("BOS-SUS310") && p.brand().isBlank()
+                        && p.name().equals("Щётка стеклоочистителя Bosch")
+                        && p.image().equals(row[6])
+                        && p.description().equals("Сменная щётка для очистки ветрового стекла. Подбирайте по размеру.")) {
+                    p.update(category(row[2]).id(), p.sku(), row[1], row[7], p.image(), p.price());
+                }
+                if (p.brand().isBlank()) p.setBrand(row[3]);
+            }
+            jdbc.update("insert into demo_version(code) values ('catalog-32')");
+        } catch (java.io.IOException ex) {
+            throw new java.io.UncheckedIOException("Не удалось прочитать каталог", ex);
+        }
     }
 
     private Category category(String name) {

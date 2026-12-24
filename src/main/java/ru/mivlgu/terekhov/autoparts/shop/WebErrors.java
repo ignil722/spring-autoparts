@@ -37,16 +37,19 @@ class WebErrors {
     }
 
     @ExceptionHandler(IOException.class)
-    Object export(IOException error, HttpServletRequest request) {
+    Object export(IOException error, HttpServletRequest request, jakarta.servlet.http.HttpServletResponse response) throws IOException {
+        if (response.isCommitted()) throw error;
         LOG.error("Не удалось сформировать отчёт", error);
         return render(HttpStatus.INTERNAL_SERVER_ERROR, "Не удалось сформировать отчёт", request);
     }
 
     private Object render(HttpStatus status, String message, HttpServletRequest request) {
-        if (request.getServletPath().startsWith("/api/") || request.getRequestURI().startsWith("/api/")) {
+        if ("inline".equals(request.getHeader("X-Shop")) || request.getServletPath().startsWith("/api/") || request.getRequestURI().startsWith("/api/")) {
             return ResponseEntity.status(status).body(Map.of("status", status.value(), "message", message));
         }
-        return new ModelAndView("problem", Map.of("message", message, "status", status.value()), status);
+        return new ModelAndView("problem", Map.of(
+                "message", message, "status", status.value(),
+                "isCustomer", customer(request), "isAdmin", admin(request)), status);
     }
 }
 

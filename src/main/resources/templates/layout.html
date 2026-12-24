@@ -5,28 +5,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="|${title} · AutoParts Hub|">AutoParts Hub</title>
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
-    <link rel="stylesheet" th:href="@{/css/shop.css}">
+    <link rel="stylesheet" th:href="@{/css/shop.css(v=4)}">
+    <script defer th:src="@{/store.js(v=3)}"></script>
 </head>
 <body>
 <header th:fragment="navigation" class="site-header">
     <nav class="container nav-layout" aria-label="Основное меню">
-        <a class="brand" th:href="@{/}"><span class="brand-icon" aria-hidden="true">AP</span>AutoParts Hub</a>
+        <a class="brand" href="/"><span class="brand-icon"><svg class="ico"><use href="/icons.svg#bolt"/></svg></span>
+            <span>AutoParts<span class="brand-hub">Hub</span></span></a>
         <div class="nav-links">
-            <a th:href="@{/}">Каталог</a>
-            <a th:if="${isCustomer}" th:href="@{/cart}">Корзина</a>
-            <a th:if="${isCustomer}" th:href="@{/orders}">Заказы</a>
-            <a th:if="${isAdmin}" th:href="@{/admin/products}">Товары</a>
-            <a th:if="${isAdmin}" th:href="@{/admin/reports}">Отчёты</a>
-            <a th:unless="${isCustomer or isAdmin}" class="nav-button" th:href="@{/login}">Войти</a>
-            <form th:if="${isCustomer or isAdmin}" th:action="@{/logout}" method="post">
-                <button class="nav-button" type="submit">Выйти</button>
-            </form>
+            <a href="/" th:classappend="${currentPath=='/' ? 'here':''}"><svg class="ico"><use href="/icons.svg#grid"/></svg>Каталог</a>
+            <th:block th:if="${isCustomer}">
+                <a href="/wishlist" th:classappend="${currentPath=='/wishlist'?'here':''}"><svg class="ico"><use href="/icons.svg#heart"/></svg>Избранное
+                    <span data-count="heart" class="badge-num" th:text="${saved?.size() ?: 0}"></span></a>
+                <a href="/orders"><svg class="ico"><use href="/icons.svg#box"/></svg>Заказы</a>
+                <a href="/cart"><svg class="ico"><use href="/icons.svg#cart"/></svg>Корзина
+                    <span data-count="cart" class="badge-num" th:text="${cartCount ?: 0}"></span></a>
+            </th:block>
+            <th:block th:if="${isAdmin}">
+                <a href="/admin/products">Товары</a><a href="/admin/orders">Заказы</a>
+                <a href="/admin/feedback">Обращения</a><a href="/admin/reports">Отчёты</a>
+            </th:block>
         </div>
+        <div class="user-links" th:unless="${isCustomer == true or isAdmin == true}">
+            <a href="/login"><svg class="ico"><use href="/icons.svg#user"/></svg>Войти</a>
+            <a class="btn btn-dark" href="/register">Регистрация</a>
+        </div>
+        <form class="user-links" th:if="${isCustomer == true or isAdmin == true}" th:action="@{/logout}" method="post">
+            <span class="who" th:text="${userName}"></span>
+            <button type="submit" class="icon-btn" title="Выйти" aria-label="Выйти"><svg class="ico"><use href="/icons.svg#exit"/></svg></button>
+        </form>
     </nav>
 </header>
 <footer th:fragment="footer" class="site-footer">
-    <div class="container">AutoParts Hub <span class="footer-divider">·</span> Учебный магазин</div>
+    <div class="container"><strong>AutoParts Hub</strong><span>Автозапчасти и автотовары</span><span>Муром · 2026</span></div>
+    <div id="notice" role="status" hidden></div>
 </footer>
-</body>
-</html>
-
+</body></html>
