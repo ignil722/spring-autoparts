@@ -19,13 +19,13 @@
 <text x="258.5" y="156" text-anchor="middle" font-size="15" font-weight="400">Оформить корзину</text>
 <polyline points="132,164 385,164" fill="none" stroke="#435461" stroke-width="1.7"/>
 <polygon points="385.0,164.0 374.0,168.0 374.0,160.0" fill="#435461"/>
-<text x="510.5" y="200" text-anchor="middle" font-size="15" font-weight="400">checkout(userId)</text>
+<text x="510.5" y="200" text-anchor="middle" font-size="15" font-weight="400">checkout(userId, form)</text>
 <polyline points="385,208 636,208" fill="none" stroke="#435461" stroke-width="1.7"/>
 <polygon points="636.0,208.0 625.0,212.0 625.0,204.0" fill="#435461"/>
 <text x="768.0" y="244" text-anchor="middle" font-size="15" font-weight="400">Блокировки, проверка остатка</text>
 <polyline points="636,252 900,252" fill="none" stroke="#435461" stroke-width="1.7"/>
 <polygon points="900.0,252.0 889.0,256.0 889.0,248.0" fill="#435461"/>
-<text x="768.0" y="288" text-anchor="middle" font-size="15" font-weight="400">Заказ и снимки цен, очистка корзины</text>
+<text x="768.0" y="288" text-anchor="middle" font-size="15" font-weight="400">Снимки цен, очистка корзины</text>
 <polyline points="636,296 900,296" fill="none" stroke="#435461" stroke-width="1.7"/>
 <polygon points="900.0,296.0 889.0,300.0 889.0,292.0" fill="#435461"/>
 <text x="258.5" y="333" text-anchor="middle" font-size="15" font-weight="400">Ожидает оплаты</text>
@@ -43,25 +43,25 @@
 <rect x="38" y="496" width="1097" height="334" rx="0" fill="none" stroke="#435461"/>
 <rect x="38" y="496" width="60" height="30" rx="4" fill="#edf3f6" stroke="#435461"/>
 <text x="68.0" y="517.0" text-anchor="middle" font-size="17" font-weight="700">alt</text>
-<text x="112" y="518" text-anchor="start" font-size="16" font-weight="400">Успех при достаточном остатке</text>
-<text x="768.0" y="555" text-anchor="middle" font-size="15" font-weight="400">Остаток, SALE, попытка и статус PAID</text>
+<text x="146" y="518" text-anchor="start" font-size="16" font-weight="400">Успех при достаточном остатке</text>
+<text x="768.0" y="555" text-anchor="middle" font-size="15" font-weight="400">Списание, попытка и PAID</text>
 <polyline points="636,563 900,563" fill="none" stroke="#435461" stroke-width="1.7"/>
 <polygon points="900.0,563.0 889.0,567.0 889.0,559.0" fill="#435461"/>
 <text x="768.0" y="601" text-anchor="middle" font-size="15" font-weight="400">Транзакция зафиксирована</text>
 <polyline points="900,609 636,609" fill="none" stroke="#435461" stroke-width="1.7" stroke-dasharray="7 6"/>
 <polygon points="636.0,609.0 647.0,605.0 647.0,613.0" fill="#435461"/>
-<text x="855.0" y="646" text-anchor="middle" font-size="15" font-weight="400">OrderMailer отправляет подтверждение после COMMIT</text>
+<text x="855.0" y="646" text-anchor="middle" font-size="15" font-weight="400">После COMMIT — письмо с чеком в фоне</text>
 <polyline points="636,654 1074,654" fill="none" stroke="#435461" stroke-width="1.7"/>
 <polygon points="1074.0,654.0 1063.0,658.0 1063.0,650.0" fill="#435461"/>
-<text x="258.5" y="689" text-anchor="middle" font-size="15" font-weight="400">Оплачен</text>
+<text x="258.5" y="689" text-anchor="middle" font-size="15" font-weight="400">Оплачен. Скачать PDF</text>
 <polyline points="385,697 132,697" fill="none" stroke="#435461" stroke-width="1.7" stroke-dasharray="7 6"/>
 <polygon points="132.0,697.0 143.0,693.0 143.0,701.0" fill="#435461"/>
 <polyline points="38,718 1135,718" fill="none" stroke="#435461" stroke-width="1.7" stroke-dasharray="7 6"/>
-<text x="56" y="743" text-anchor="start" font-size="16" font-weight="400">Отказ или недостаточный остаток</text>
-<text x="768.0" y="769" text-anchor="middle" font-size="15" font-weight="400">Только запись результата попытки</text>
+<text x="146" y="743" text-anchor="start" font-size="16" font-weight="400">Отказ или недостаточный остаток</text>
+<text x="768.0" y="769" text-anchor="middle" font-size="15" font-weight="400">Сохранить результат попытки</text>
 <polyline points="636,777 900,777" fill="none" stroke="#435461" stroke-width="1.7"/>
 <polygon points="900.0,777.0 889.0,781.0 889.0,773.0" fill="#435461"/>
-<text x="258.5" y="810" text-anchor="middle" font-size="15" font-weight="400">Статус прежний, можно повторить</text>
+<text x="258.5" y="810" text-anchor="middle" font-size="15" font-weight="400">Можно повторить оплату</text>
 <polyline points="385,818 132,818" fill="none" stroke="#435461" stroke-width="1.7" stroke-dasharray="7 6"/>
 <polygon points="132.0,818.0 143.0,814.0 143.0,822.0" fill="#435461"/>
 <text x="580" y="883" text-anchor="middle" font-size="16" font-weight="400">Повтор запроса для PAID возвращает сохранённый результат без нового складского движения.</text>

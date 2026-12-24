@@ -1,8 +1,14 @@
 target/
 .idea/
 *.iml
-data/
+/data/
 evidence/
 .env
+.env.*
 *.log
-
+*.mv.db
+*.trace.db
+*.sqlite*
+/portable/
+/dist/
+__pycache__/

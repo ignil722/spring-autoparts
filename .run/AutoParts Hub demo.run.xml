@@ -1,9 +1,10 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="AutoParts Hub — демо" type="Application" factoryName="Application">
+  <configuration default="false" name="AutoParts Hub — Из исходников" type="Application" factoryName="Application">
     <option name="MAIN_CLASS_NAME" value="ru.mivlgu.terekhov.autoparts.AutopartsApplication" />
     <module name="spring-autoparts" />
-    <option name="PROGRAM_PARAMETERS" value="--shop.demo=true" />
+    <option name="PROGRAM_PARAMETERS" value="--shop.demo=true --shop.open-browser=true" />
     <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <shortenClasspath name="ARGS_FILE" />
     <method v="2">
       <option name="Make" enabled="true" />
     </method>

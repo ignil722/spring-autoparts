@@ -1,15 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1330" height="1196" viewBox="0 0 1330 1196">
+<svg xmlns="http://www.w3.org/2000/svg" width="1330" height="1548" viewBox="0 0 1330 1548">
 <rect width="100%" height="100%" fill="white"/><g font-family="Arial, sans-serif" fill="#17242b">
 <text x="665.0" y="45" text-anchor="middle" font-size="28" font-weight="700">Физическая модель H2</text>
+<polyline points="132,918 132,1080" fill="none" stroke="#435461" stroke-width="1.7"/>
+<polygon points="132.0,1080.0 128.0,1069.0 136.0,1069.0" fill="#435461"/>
+<polyline points="299,918 299,1036 513,1036 513,1080" fill="none" stroke="#435461" stroke-width="1.7"/>
+<polygon points="513.0,1080.0 509.0,1069.0 517.0,1069.0" fill="#435461"/>
+<polyline points="471,260 420,260 420,399 15,399 15,1150 32,1150" fill="none" stroke="#435461" stroke-width="1.7"/>
+<polygon points="32.0,1150.0 21.0,1154.0 21.0,1146.0" fill="#435461"/>
+<polyline points="471,310 433,310 433,418 6,418 6,1343 634,1343 634,1304" fill="none" stroke="#435461" stroke-width="1.7"/>
+<polygon points="634.0,1304.0 638.0,1315.0 630.0,1315.0" fill="#435461"/>
 <polyline points="384,150 471,150" fill="none" stroke="#435461" stroke-width="1.7"/>
 <polygon points="471.0,150.0 460.0,154.0 460.0,146.0" fill="#435461"/>
 <polyline points="823,152 941,152" fill="none" stroke="#435461" stroke-width="1.7"/>
 <polygon points="941.0,152.0 930.0,156.0 930.0,148.0" fill="#435461"/>
 <polyline points="384,500 471,500" fill="none" stroke="#435461" stroke-width="1.7"/>
 <polygon points="471.0,500.0 460.0,504.0 460.0,496.0" fill="#435461"/>
-<polyline points="622,341 622,460" fill="none" stroke="#435461" stroke-width="1.7"/>
+<polyline points="622,385 622,460" fill="none" stroke="#435461" stroke-width="1.7"/>
 <polygon points="622.0,460.0 618.0,449.0 626.0,449.0" fill="#435461"/>
-<polyline points="795,341 795,396 1099,396 1099,460" fill="none" stroke="#435461" stroke-width="1.7"/>
+<polyline points="795,385 795,396 1099,396 1099,460" fill="none" stroke="#435461" stroke-width="1.7"/>
 <polygon points="1099.0,460.0 1095.0,449.0 1103.0,449.0" fill="#435461"/>
 <polyline points="210,760 210,552" fill="none" stroke="#435461" stroke-width="1.7"/>
 <polygon points="210.0,552.0 214.0,563.0 206.0,563.0" fill="#435461"/>
@@ -21,12 +29,34 @@
 <polygon points="1080.0,684.0 1084.0,695.0 1076.0,695.0" fill="#435461"/>
 <polyline points="810,760 810,724 1314,724 1314,245 1293,245" fill="none" stroke="#435461" stroke-width="1.7"/>
 <polygon points="1293.0,245.0 1304.0,241.0 1304.0,249.0" fill="#435461"/>
+<rect x="32" y="1080" width="352" height="136" rx="0" fill="white" stroke="#435461"/>
+<rect x="32" y="1080" width="352" height="38" rx="0" fill="#edf3f6" stroke="#435461"/>
+<text x="208.0" y="1105" text-anchor="middle" font-size="18" font-weight="700">favorite</text>
+<text x="45" y="1139" text-anchor="start" font-size="15" font-weight="400">id bigint [PK, IDENTITY]</text>
+<text x="45" y="1161" text-anchor="start" font-size="15" font-weight="400">user_id bigint NN → shop_user(id)</text>
+<text x="45" y="1183" text-anchor="start" font-size="15" font-weight="400">product_id bigint NN → product(id)</text>
+<text x="45" y="1205" text-anchor="start" font-size="15" font-weight="400">unique(user_id, product_id)</text>
+<rect x="471" y="1080" width="352" height="224" rx="0" fill="white" stroke="#435461"/>
+<rect x="471" y="1080" width="352" height="38" rx="0" fill="#edf3f6" stroke="#435461"/>
+<text x="647.0" y="1105" text-anchor="middle" font-size="18" font-weight="700">feedback</text>
+<text x="484" y="1139" text-anchor="start" font-size="15" font-weight="400">id bigint [PK, IDENTITY]</text>
+<text x="484" y="1161" text-anchor="start" font-size="15" font-weight="400">user_id bigint NN → shop_user(id)</text>
+<text x="484" y="1183" text-anchor="start" font-size="15" font-weight="400">product_id bigint NN → product(id)</text>
+<text x="484" y="1205" text-anchor="start" font-size="15" font-weight="400">rating integer CHECK 1–5</text>
+<text x="484" y="1227" text-anchor="start" font-size="15" font-weight="400">body varchar(1000) NN</text>
+<text x="484" y="1249" text-anchor="start" font-size="15" font-weight="400">posted_at timestamptz(6) NN</text>
+<text x="484" y="1271" text-anchor="start" font-size="15" font-weight="400">reply varchar(1000)</text>
+<text x="484" y="1293" text-anchor="start" font-size="15" font-weight="400">published boolean default true NN</text>
+<rect x="941" y="1080" width="352" height="70" rx="0" fill="white" stroke="#435461"/>
+<rect x="941" y="1080" width="352" height="38" rx="0" fill="#edf3f6" stroke="#435461"/>
+<text x="1117.0" y="1105" text-anchor="middle" font-size="18" font-weight="700">demo_version</text>
+<text x="954" y="1139" text-anchor="start" font-size="15" font-weight="400">code varchar(40) [PK]</text>
 <rect x="32" y="115" width="352" height="92" rx="0" fill="white" stroke="#435461"/>
 <rect x="32" y="115" width="352" height="38" rx="0" fill="#edf3f6" stroke="#435461"/>
 <text x="208.0" y="140" text-anchor="middle" font-size="18" font-weight="700">category</text>
 <text x="45" y="174" text-anchor="start" font-size="15" font-weight="400">id bigint [PK, IDENTITY]</text>
 <text x="45" y="196" text-anchor="start" font-size="15" font-weight="400">name varchar(80) NN UQ</text>
-<rect x="471" y="95" width="352" height="268" rx="0" fill="white" stroke="#435461"/>
+<rect x="471" y="95" width="352" height="290" rx="0" fill="white" stroke="#435461"/>
 <rect x="471" y="95" width="352" height="38" rx="0" fill="#edf3f6" stroke="#435461"/>
 <text x="647.0" y="120" text-anchor="middle" font-size="18" font-weight="700">product</text>
 <text x="484" y="154" text-anchor="start" font-size="15" font-weight="400">id bigint [PK, IDENTITY]</text>
@@ -39,6 +69,7 @@
 <text x="484" y="308" text-anchor="start" font-size="15" font-weight="400">stock integer NN</text>
 <text x="484" y="330" text-anchor="start" font-size="15" font-weight="400">active boolean NN</text>
 <text x="484" y="352" text-anchor="start" font-size="15" font-weight="400">created_at timestamptz(6) NN</text>
+<text x="484" y="374" text-anchor="start" font-size="15" font-weight="400">brand varchar(70) default &#x27;&#x27; NN</text>
 <rect x="941" y="115" width="352" height="202" rx="0" fill="white" stroke="#435461"/>
 <rect x="941" y="115" width="352" height="38" rx="0" fill="#edf3f6" stroke="#435461"/>
 <text x="1117.0" y="140" text-anchor="middle" font-size="18" font-weight="700">stock_movement</text>
@@ -81,7 +112,7 @@
 <text x="45" y="863" text-anchor="start" font-size="15" font-weight="400">full_name varchar(100) NN</text>
 <text x="45" y="885" text-anchor="start" font-size="15" font-weight="400">password_hash varchar(100) NN</text>
 <text x="45" y="907" text-anchor="start" font-size="15" font-weight="400">role varchar(20) NN</text>
-<rect x="471" y="760" width="352" height="180" rx="0" fill="white" stroke="#435461"/>
+<rect x="471" y="760" width="352" height="224" rx="0" fill="white" stroke="#435461"/>
 <rect x="471" y="760" width="352" height="38" rx="0" fill="#edf3f6" stroke="#435461"/>
 <text x="647.0" y="785" text-anchor="middle" font-size="18" font-weight="700">shop_order</text>
 <text x="484" y="819" text-anchor="start" font-size="15" font-weight="400">id bigint [PK, IDENTITY]</text>
@@ -90,6 +121,8 @@
 <text x="484" y="885" text-anchor="start" font-size="15" font-weight="400">paid_at timestamptz(6)</text>
 <text x="484" y="907" text-anchor="start" font-size="15" font-weight="400">status varchar(20) NN</text>
 <text x="484" y="929" text-anchor="start" font-size="15" font-weight="400">total decimal(15,2) NN</text>
+<text x="484" y="951" text-anchor="start" font-size="15" font-weight="400">destination varchar(350)  NN</text>
+<text x="484" y="973" text-anchor="start" font-size="15" font-weight="400">stage varchar(16)  NN</text>
 <rect x="941" y="760" width="352" height="136" rx="0" fill="white" stroke="#435461"/>
 <rect x="941" y="760" width="352" height="38" rx="0" fill="#edf3f6" stroke="#435461"/>
 <text x="1117.0" y="785" text-anchor="middle" font-size="18" font-weight="700">payment_attempt</text>
@@ -97,10 +130,11 @@
 <text x="954" y="841" text-anchor="start" font-size="15" font-weight="400">order_id bigint NN → shop_order(id)</text>
 <text x="954" y="863" text-anchor="start" font-size="15" font-weight="400">attempted_at timestamptz(6) NN</text>
 <text x="954" y="885" text-anchor="start" font-size="15" font-weight="400">outcome varchar(24) NN</text>
-<text x="32" y="1024" text-anchor="start" font-size="16" font-weight="400">NN — NOT NULL. UQ — UNIQUE. Стрелка направлена от родительской таблицы к зависимой.</text>
-<text x="32" y="1050" text-anchor="start" font-size="16" font-weight="400">Индексы — shop_order(user_id, created_at), shop_order(paid_at), stock_movement(product_id, occurred_at).</text>
-<text x="32" y="1076" text-anchor="start" font-size="16" font-weight="400">CHECK — цена и сумма заказа &gt; 0, остаток ≥ 0, количество позиции 1–99, изменение остатка ≠ 0.</text>
-<text x="32" y="1102" text-anchor="start" font-size="16" font-weight="400">Допустимые роли — CUSTOMER, ADMIN. Статусы заказа — PENDING, PAID. Дата оплаты обязательна для PAID.</text>
-<text x="32" y="1128" text-anchor="start" font-size="16" font-weight="400">Причины движения — INITIAL, CORRECTION, SALE. Только SALE ссылается на заказ и уменьшает остаток.</text>
-<text x="32" y="1154" text-anchor="start" font-size="16" font-weight="400">Результаты оплаты — APPROVED, DECLINED, UNAVAILABLE. Тип timestamptz(6) — TIMESTAMP(6) WITH TIME ZONE.</text>
+<text x="32" y="1374" text-anchor="start" font-size="16" font-weight="400">NN — NOT NULL. UQ — UNIQUE. Стрелка направлена от родительской таблицы к зависимой.</text>
+<text x="32" y="1400" text-anchor="start" font-size="16" font-weight="400">Индексы — shop_order(user_id, created_at), shop_order(paid_at), stock_movement(product_id, occurred_at).</text>
+<text x="32" y="1426" text-anchor="start" font-size="16" font-weight="400">CHECK — цена и сумма заказа &gt; 0, остаток ≥ 0, количество позиции 1–99, изменение остатка ≠ 0.</text>
+<text x="32" y="1452" text-anchor="start" font-size="16" font-weight="400">Допустимые роли — CUSTOMER, ADMIN. Статусы заказа — PENDING, PAID. Дата оплаты обязательна для PAID.</text>
+<text x="32" y="1478" text-anchor="start" font-size="16" font-weight="400">Причины движения — INITIAL, CORRECTION, SALE. Только SALE ссылается на заказ и уменьшает остаток.</text>
+<text x="32" y="1504" text-anchor="start" font-size="16" font-weight="400">Результаты оплаты — APPROVED, DECLINED, UNAVAILABLE. Тип timestamptz(6) — TIMESTAMP(6) WITH TIME ZONE.</text>
+<text x="32" y="1530" text-anchor="start" font-size="16" font-weight="400">Этапы выдачи — NEW, READY, COMPLETED, CANCELLED. Индекс feedback(product_id, published, posted_at).</text>
 </g></svg>
